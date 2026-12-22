@@ -24,6 +24,8 @@ export const ERROR_CODES = [
   'nameTaken',
   'rateLimited',
   'notConfigured',
+  'translationFailed',
+  'translationQuota',
   'generic'
 ] as const;
 export type ErrorCode = (typeof ERROR_CODES)[number];
@@ -102,6 +104,11 @@ export interface DashboardMessages {
     translationsHint: string;
     originalText: string;
     optionalTranslation: string;
+    translate: (languages: string) => string;
+    translating: string;
+    translated: string;
+    translateHint: string;
+    translateConfirm: (languages: string) => string;
     note: string;
     noteHint: string;
     categories: string;
@@ -198,6 +205,9 @@ const de: DashboardMessages = {
     nameTaken: 'Diesen Namen gibt es schon. Bitte leicht abwandeln.',
     rateLimited: 'Zu viele Versuche. Bitte kurz warten und dann erneut probieren.',
     notConfigured: 'Die Datenbank ist noch nicht verbunden.',
+    translationFailed: 'Die Übersetzung hat nicht geklappt. Bitte später erneut versuchen.',
+    translationQuota:
+      'Das Übersetzungskontingent ist für diesen Zeitraum aufgebraucht. Du kannst die Texte selbst eintragen.',
     generic: 'Da ist etwas schiefgelaufen. Bitte erneut versuchen.'
   },
   organizer: {
@@ -249,10 +259,15 @@ const de: DashboardMessages = {
     title: 'Titel',
     description: 'Beschreibung',
     translations: 'Übersetzungen (optional)',
-    translationsHint:
-      'Leer gelassene Sprachen zeigen deinen Originaltext. Automatische Übersetzung kommt später.',
+    translationsHint: 'Leer gelassene Sprachen zeigen deinen Originaltext.',
     originalText: 'Originaltext',
     optionalTranslation: 'Übersetzung, optional',
+    translate: (languages) => `Übersetzen: ${languages}`,
+    translating: 'Wird übersetzt…',
+    translated: 'Übersetzt. Bitte kurz durchlesen, anpassen und dann speichern.',
+    translateHint:
+      'Füllt die anderen Sprachen mit DeepL aus. Dafür braucht es einen Titel im Originaltext. Du kannst danach alles ändern.',
+    translateConfirm: (languages) => `Vorhandene Texte ersetzen (${languages})?`,
     note: 'Kurzer Hinweis',
     noteHint: 'Erscheint als kleines Etikett, z. B. „Regenabsage per WhatsApp“.',
     categories: 'Art',
@@ -349,6 +364,9 @@ const en: DashboardMessages = {
     nameTaken: 'That name is taken. Please vary it a little.',
     rateLimited: 'Too many attempts. Please wait a moment and try again.',
     notConfigured: 'The database is not connected yet.',
+    translationFailed: 'The translation did not work. Please try again later.',
+    translationQuota:
+      'The translation allowance for this period is used up. You can still type the texts yourself.',
     generic: 'Something went wrong. Please try again.'
   },
   organizer: {
@@ -399,10 +417,15 @@ const en: DashboardMessages = {
     title: 'Title',
     description: 'Description',
     translations: 'Translations (optional)',
-    translationsHint:
-      'Languages left empty show your original text. Automatic translation comes later.',
+    translationsHint: 'Languages left empty show your original text.',
     originalText: 'Original text',
     optionalTranslation: 'Translation, optional',
+    translate: (languages) => `Translate into ${languages}`,
+    translating: 'Translating…',
+    translated: 'Translated. Read it through, change what you like, then save.',
+    translateHint:
+      'Fills in the other languages with DeepL. The original text needs a title first. You can edit everything afterwards.',
+    translateConfirm: (languages) => `Replace the existing text (${languages})?`,
     note: 'Short note',
     noteHint: 'Shown as a small label, e.g. “Rain alert via WhatsApp”.',
     categories: 'Type',
@@ -499,6 +522,9 @@ const fr: DashboardMessages = {
     nameTaken: 'Ce nom existe déjà. Merci de le modifier un peu.',
     rateLimited: 'Trop de tentatives. Attends un instant puis réessaie.',
     notConfigured: 'La base de données n’est pas encore connectée.',
+    translationFailed: 'La traduction n’a pas fonctionné. Réessaie plus tard.',
+    translationQuota:
+      'Le quota de traduction de cette période est épuisé. Tu peux saisir les textes toi-même.',
     generic: 'Un problème est survenu. Merci de réessayer.'
   },
   organizer: {
@@ -551,10 +577,15 @@ const fr: DashboardMessages = {
     title: 'Titre',
     description: 'Description',
     translations: 'Traductions (facultatif)',
-    translationsHint:
-      'Les langues laissées vides affichent ton texte original. La traduction automatique viendra plus tard.',
+    translationsHint: 'Les langues laissées vides affichent ton texte original.',
     originalText: 'Texte original',
     optionalTranslation: 'Traduction, facultative',
+    translate: (languages) => `Traduire : ${languages}`,
+    translating: 'Traduction en cours…',
+    translated: 'C’est traduit. Relis, modifie si besoin, puis enregistre.',
+    translateHint:
+      'Remplit les autres langues avec DeepL. Le texte original doit d’abord avoir un titre. Tu peux tout modifier ensuite.',
+    translateConfirm: (languages) => `Remplacer les textes existants (${languages}) ?`,
     note: 'Petite note',
     noteHint: 'Affichée comme une étiquette, par ex. « Annulation pluie par WhatsApp ».',
     categories: 'Type',

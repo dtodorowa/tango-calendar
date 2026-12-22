@@ -91,6 +91,7 @@
     formError={failedSave?.formError}
     {organizations}
     venues={data.venues}
+    canTranslate={data.canTranslate}
     photo={data.photo}
   />
 {/key}

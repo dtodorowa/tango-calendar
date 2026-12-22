@@ -141,9 +141,9 @@ State is `$state` / `$derived` / `$props` — never Svelte 4 style. If you see
 
 - **User-facing UI chrome is trilingual (de/en/fr)** and lives in a central content
   module keyed by `Locale`. Never hardcode a visible string in a component.
-- **Event content** (title, description) is machine-translated on save and cached
-  per locale, with human overrides winning — that's a data path, distinct from UI
-  chrome copy.
+- **Event content** (title, description) is stored per locale. The organizer can fill the
+  other languages with DeepL in one click and edit them before saving; nothing is
+  translated behind their back. That's a data path, distinct from UI chrome copy.
 - **Never use em dashes (`—`) in user-facing copy.** Not in headings, labels,
   placeholders, aria-labels, titles/descriptions, or error messages. Use a comma, a
   colon, or a period. This is a hard rule. En dashes in real ranges (`Mon–Thu`) are

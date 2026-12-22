@@ -25,7 +25,7 @@ it via API; booking stays entirely inside tkRaum.
 | Location       | **Auto-geocode** venue → lat/lng + city/area/country; EU/OSM map tiles                               | —    |
 | Category       | **Curated, growable** list; Event.category defaults from Org                                         | —    |
 | Embedding      | **API + host SSR primary; iframe fallback**; own SSR site = SEO home                                 | 0005 |
-| Translation    | **Eager on save + cache + human-override**, source-hash invalidation (DeepL)                         | —    |
+| Translation    | **On demand**: one click fills the other languages (DeepL), organizer edits, then saves              | —    |
 | Trust & safety | **Publish-now + guardrails + super-admin takedown/ban**                                              | —    |
 | Media          | **Eager webp on upload**, EXIF-stripped, 2–3 sizes in Supabase Storage                               | —    |
 | Auth           | **Passwordless** magic-link + OTP; invite-by-email org join                                          | —    |
@@ -43,7 +43,7 @@ events           id, org_id, venue_id, category, rrule,
                  dtstart, dtend/duration, hero_photo_id, status(draft|published),
                  source_lang
 event_i18n       event_id, locale, title, description,
-                 source_hash, is_human_edited                 -- translation cache
+                 note
 occurrence_overrides  event_id, occ_date, status(cancelled|moved),
                       override_start, override_venue_id        -- deltas + EXDATE
 photos           id, org_id, original_path, thumb_path, card_path, full_path
@@ -61,7 +61,7 @@ bans             email, org_id?, reason, created_by, created_at
 - Venue: create with address → geocode.
 - Event: create/edit with friendly recurrence; publish toggle; one hero photo
   (webp pipeline); category.
-- Eager translation to {de, en, fr} on save, with override.
+- One-click translation to {de, en, fr} in the event form, editable before saving.
 - Own SSR public site: month / list / map views; event detail; org and city pages.
 - **Read API** (JSON) + `.ics` feed.
 - **iframe embed** with auto-height + view/filter params.

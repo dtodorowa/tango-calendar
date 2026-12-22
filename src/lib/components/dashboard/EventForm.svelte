@@ -19,6 +19,7 @@
     formError?: ErrorCode;
     organizations: Organization[];
     venues: Venue[];
+    canTranslate: boolean;
     /** The stored photo; null for a new event. */
     photo?: Photo | null;
   };
@@ -29,6 +30,7 @@
     formError,
     organizations,
     venues,
+    canTranslate,
     photo = null
   }: Props = $props();
 
@@ -68,7 +70,7 @@
     <input type="hidden" name="orgId" value={orgId} />
   {/if}
 
-  <EventTextFields {values} {errors} />
+  <EventTextFields {values} {errors} {canTranslate} />
   <section class="surface p-5">
     <PhotoField
       name="photo"

@@ -61,6 +61,17 @@ const translation = z.object({
   note: optionalText(120)
 });
 
+/** The event form's "translate" request. Texts go to DeepL as typed, so no trimming. */
+export const translateRequestSchema = z.object({
+  sourceLang: z.enum(LOCALES),
+  title: z
+    .string()
+    .max(160)
+    .refine((value) => value.trim() !== ''),
+  description: z.string().max(4000),
+  note: z.string().max(120)
+});
+
 export const eventSchema = z
   .object({
     // z.guid, not z.uuid: seed ids are md5-derived and not RFC 4122 versioned.

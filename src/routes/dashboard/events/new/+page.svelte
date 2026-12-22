@@ -35,6 +35,7 @@
       formError={form?.formError}
       {organizations}
       venues={data.venues}
+      canTranslate={data.canTranslate}
     />
   {/key}
 {/if}

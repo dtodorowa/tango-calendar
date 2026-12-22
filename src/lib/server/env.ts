@@ -5,6 +5,8 @@ import { env as publicEnv } from '$env/dynamic/public';
 export const supabaseUrl = publicEnv.PUBLIC_SUPABASE_URL ?? '';
 export const supabaseAnonKey = publicEnv.PUBLIC_SUPABASE_ANON_KEY ?? '';
 export const supabaseServiceKey = privateEnv.SUPABASE_SERVICE_ROLE_KEY ?? '';
+/** Empty hides the translate button in the event form. */
+export const deeplApiKey = privateEnv.DEEPL_API_KEY ?? '';
 
 /** Off until the Google client and the Supabase provider exist (ADR-0008). */
 export function isGoogleLoginEnabled(): boolean {

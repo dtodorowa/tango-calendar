@@ -37,8 +37,9 @@ Map pins use lat/lng; region filtering uses the derived city. Belongs to an Org.
 
 A public **series** owned by an Org. Carries: title, description, category, an
 optional hero photo, a Venue reference, and a **recurrence rule** stored as an iCal
-RRULE. Translatable text (title, description) is machine-translated and cached per
-locale. An Event materializes one or more **Occurrences**.
+RRULE. Translatable text (title, description, note) is stored per locale; the
+organizer can machine-translate it on request and edit the result. An Event
+materializes one or more **Occurrences**.
 
 ## Occurrence
 

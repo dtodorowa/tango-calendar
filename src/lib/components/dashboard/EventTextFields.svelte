@@ -6,14 +6,26 @@
   import type { FieldErrors } from '$lib/validation';
   import ChoiceGroup from './ChoiceGroup.svelte';
   import FormField from './FormField.svelte';
+  import TranslateButton from './TranslateButton.svelte';
 
-  type Props = { values: EventFormValues; errors: FieldErrors };
-  let { values, errors }: Props = $props();
+  type Props = { values: EventFormValues; errors: FieldErrors; canTranslate: boolean };
+  let { values, errors, canTranslate }: Props = $props();
 
   const i18n = getI18n();
   const d = $derived(i18n.d);
 
   let sourceLang = $derived<Locale>(values.sourceLang);
+
+  // Compared as a string: reloading the page data (e.g. after cancelling a date)
+  // brings a new but equal object, which must not discard unsaved typing.
+  const savedTexts = $derived(JSON.stringify(values.translations));
+  const texts = $derived.by(() => {
+    const editable = $state(JSON.parse(savedTexts) as EventFormValues['translations']);
+    return editable;
+  });
+
+  let translating = $state(false);
+  let showAll = $state(false);
 </script>
 
 <section class="surface flex flex-col gap-5 p-5">
@@ -37,7 +49,7 @@
     {@const hasError = Object.keys(errors).some((key) => key.startsWith(`translations.${locale}`))}
     <details
       class="group rounded-lg border bg-card open:bg-transparent"
-      open={primary || hasError || Boolean(values.translations[locale].title)}
+      open={primary || hasError || showAll || Boolean(values.translations[locale].title)}
     >
       <summary
         class="flex cursor-pointer items-center justify-between px-3 py-2.5 text-sm font-medium"
@@ -60,7 +72,8 @@
               lang={locale}
               required={primary}
               maxlength={160}
-              value={values.translations[locale].title}
+              bind:value={texts[locale].title}
+              readonly={translating}
               aria-describedby={describedBy}
               aria-invalid={invalid || undefined}
               class="field h-10"
@@ -78,11 +91,12 @@
               name="description_{locale}"
               lang={locale}
               rows={4}
+              bind:value={texts[locale].description}
+              readonly={translating}
               maxlength={4000}
               aria-describedby={describedBy}
               aria-invalid={invalid || undefined}
-              class="field py-2">{values.translations[locale].description}</textarea
-            >
+              class="field py-2"></textarea>
           {/snippet}
         </FormField>
         <FormField
@@ -97,7 +111,8 @@
               name="note_{locale}"
               lang={locale}
               maxlength={120}
-              value={values.translations[locale].note}
+              bind:value={texts[locale].note}
+              readonly={translating}
               aria-describedby={describedBy}
               aria-invalid={invalid || undefined}
               class="field h-10"
@@ -107,6 +122,18 @@
       </div>
     </details>
   {/each}
+
+  {#if canTranslate}
+    <TranslateButton
+      {sourceLang}
+      {texts}
+      bind:pending={translating}
+      ontranslated={(translations) => {
+        Object.assign(texts, translations);
+        showAll = true;
+      }}
+    />
+  {/if}
 
   <ChoiceGroup
     name="categories"
