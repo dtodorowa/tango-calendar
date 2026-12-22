@@ -4,6 +4,7 @@
   import { getI18n } from '$lib/i18n/context';
   import { SITE } from '$lib/site';
   import LanguageSwitcher from './LanguageSwitcher.svelte';
+  import ThemeSwitcher from './ThemeSwitcher.svelte';
 
   type Props = {
     /** Centre slot on desktop (the search field on the calendar page). */
@@ -17,7 +18,7 @@
 </script>
 
 <header class="sticky top-0 z-30 shrink-0 border-b bg-card/70 backdrop-blur">
-  <div class="mx-auto flex h-16 max-w-[100rem] items-center gap-3 px-4 lg:gap-4 lg:px-6">
+  <div class="mx-auto flex h-16 max-w-[100rem] items-center gap-2 px-4 sm:gap-3 lg:gap-4 lg:px-6">
     <a href="/" class="flex min-w-0 shrink-0 items-center gap-2.5 lg:w-64">
       <span class="flex flex-col leading-none">
         <span class="text-[0.6875rem] font-semibold tracking-widest text-primary uppercase">
@@ -31,7 +32,7 @@
       {@render children?.()}
     </div>
 
-    <div class="ml-auto flex shrink-0 items-center gap-2">
+    <div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
       {#if actions}
         {@render actions()}
       {:else}
@@ -44,6 +45,7 @@
           <span class="hidden md:inline">{i18n.t.forOrganizers}</span>
         </a>
       {/if}
+      <ThemeSwitcher />
       <LanguageSwitcher />
     </div>
   </div>

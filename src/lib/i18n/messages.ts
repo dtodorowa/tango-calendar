@@ -35,6 +35,7 @@ export interface Messages {
   close: string;
   openFilters: string;
   language: string;
+  darkMode: string;
   backToCalendar: string;
   upcomingDates: string;
   noUpcomingDates: string;
@@ -106,6 +107,7 @@ const de: Messages = {
   close: 'Schließen',
   openFilters: 'Filter öffnen',
   language: 'Sprache',
+  darkMode: 'Dunkles Design',
   backToCalendar: 'Zurück zum Kalender',
   upcomingDates: 'Nächste Termine',
   noUpcomingDates: 'Keine weiteren Termine in den nächsten Wochen.',
@@ -177,6 +179,7 @@ const en: Messages = {
   close: 'Close',
   openFilters: 'Open filters',
   language: 'Language',
+  darkMode: 'Dark mode',
   backToCalendar: 'Back to calendar',
   upcomingDates: 'Upcoming dates',
   noUpcomingDates: 'No more dates in the coming weeks.',
@@ -248,6 +251,7 @@ const fr: Messages = {
   close: 'Fermer',
   openFilters: 'Ouvrir les filtres',
   language: 'Langue',
+  darkMode: 'Mode sombre',
   backToCalendar: 'Retour au calendrier',
   upcomingDates: 'Prochaines dates',
   noUpcomingDates: 'Pas d’autres dates dans les semaines à venir.',

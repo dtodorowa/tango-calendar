@@ -58,7 +58,7 @@ const de: PrivacyMessages = {
     {
       heading: 'Cookies',
       paragraphs: [
-        'Wir setzen nur Cookies, die für Funktionen nötig sind: deine gewählte Sprache (ein Jahr), die Seite, zu der du nach der Anmeldung zurückkehrst (eine Stunde), und deine Anmeldung, wenn du dich einloggst.'
+        'Wir setzen nur Cookies, die für Funktionen nötig sind: deine gewählte Sprache (ein Jahr), helles oder dunkles Design, wenn du es umschaltest (ein Jahr), die Seite, zu der du nach der Anmeldung zurückkehrst (eine Stunde), und deine Anmeldung, wenn du dich einloggst.'
       ]
     },
     {
@@ -117,7 +117,7 @@ const en: PrivacyMessages = {
     {
       heading: 'Cookies',
       paragraphs: [
-        'We only set cookies the site needs to work: your chosen language (one year), the page to return to after sign-in (one hour), and your session if you sign in.'
+        'We only set cookies the site needs to work: your chosen language (one year), light or dark mode if you switch it (one year), the page to return to after sign-in (one hour), and your session if you sign in.'
       ]
     },
     {
@@ -176,7 +176,7 @@ const fr: PrivacyMessages = {
     {
       heading: 'Cookies',
       paragraphs: [
-        'Nous utilisons uniquement les cookies nécessaires au site : la langue choisie (un an), la page à rouvrir après la connexion (une heure) et ta session si tu te connectes.'
+        'Nous utilisons uniquement les cookies nécessaires au site : la langue choisie (un an), le mode clair ou sombre si tu en changes (un an), la page à rouvrir après la connexion (une heure) et ta session si tu te connectes.'
       ]
     },
     {

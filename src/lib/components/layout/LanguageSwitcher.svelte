@@ -31,7 +31,7 @@
       aria-current={locale === i18n.locale ? 'true' : undefined}
       data-sveltekit-reload
       class={cn(
-        'rounded-full px-2 py-1 text-xs font-semibold uppercase transition-colors',
+        'rounded-full px-1.5 py-1 text-xs font-semibold uppercase transition-colors sm:px-2',
         locale === i18n.locale
           ? 'bg-foreground text-background'
           : 'text-muted-foreground hover:text-foreground'

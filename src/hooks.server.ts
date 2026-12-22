@@ -2,6 +2,7 @@ import type { Handle } from '@sveltejs/kit';
 import { sequence } from '@sveltejs/kit/hooks';
 import { LOCALE_COOKIE, resolveLocale } from '$lib/server/locale';
 import { createRequestClient } from '$lib/server/supabase';
+import { resolveTheme, THEME_COOKIE } from '$lib/theme/theme';
 import { isLocale } from '$lib/types';
 
 const locale: Handle = async ({ event, resolve }) => {
@@ -27,6 +28,14 @@ const locale: Handle = async ({ event, resolve }) => {
   });
 };
 
+const theme: Handle = async ({ event, resolve }) => {
+  const resolved = resolveTheme(event.cookies.get(THEME_COOKIE), event.url.pathname);
+  event.locals.theme = resolved;
+  return resolve(event, {
+    transformPageChunk: ({ html }) => html.replace('%theme%', resolved)
+  });
+};
+
 const supabase: Handle = async ({ event, resolve }) => {
   const client = createRequestClient(event.cookies);
   event.locals.supabase = client;
@@ -45,4 +54,4 @@ const supabase: Handle = async ({ event, resolve }) => {
   });
 };
 
-export const handle = sequence(supabase, locale);
+export const handle = sequence(supabase, locale, theme);

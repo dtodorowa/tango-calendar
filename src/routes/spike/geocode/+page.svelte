@@ -23,7 +23,7 @@
       placeholder="Nauwieserstraße, Saarbrücken"
       class="flex-1 rounded-full border border-border px-4 py-2"
     />
-    <button class="rounded-full bg-primary px-4 py-2 text-white">Locate</button>
+    <button class="rounded-full bg-primary px-4 py-2 text-primary-foreground">Locate</button>
   </form>
 
   {#if data.query && !data.result}

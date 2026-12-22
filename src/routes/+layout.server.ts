@@ -1,5 +1,6 @@
 import type { LayoutServerLoad } from './$types';
 
-export const load: LayoutServerLoad = ({ locals }) => {
-  return { locale: locals.locale };
+export const load: LayoutServerLoad = ({ locals, depends }) => {
+  depends('app:preferences');
+  return { locale: locals.locale, theme: locals.theme };
 };

@@ -31,8 +31,7 @@
       for (const point of points) {
         L.circleMarker([point.lat, point.lng], {
           radius: 8,
-          color: '#473d7f',
-          fillColor: '#473d7f',
+          className: 'fill-primary stroke-primary',
           fillOpacity: 0.7
         })
           .addTo(map)

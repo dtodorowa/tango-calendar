@@ -10,7 +10,7 @@
  * See AGENTS.md > Styling.
  */
 
-/* Light-only for now. Keeps shadcn's dark: classes from firing on OS dark mode. */
+/* Dark mode is the visitor's choice (ThemeSwitcher), so it follows the class, not the OS. */
 @custom-variant dark (&:is(.dark *));
 
 /* The shadcn-svelte registry styles against these; bits-ui emits data-state / data-orientation. */
@@ -162,6 +162,55 @@
   }
 }
 
+/* Unlayered so it also overrides the brand and category colours from @theme. */
+.dark {
+  color-scheme: dark;
+
+  --background: #17151c;
+  --foreground: #edeaf2;
+  --card: #211e28;
+  --card-foreground: #edeaf2;
+  --popover: #282430;
+  --popover-foreground: #edeaf2;
+  --primary: #b8adf2;
+  --primary-foreground: #1d1838;
+  --secondary: #2e2a37;
+  --secondary-foreground: #edeaf2;
+  --muted: #2b2734;
+  --muted-foreground: #aaa4b4;
+  --accent: #2e2a37;
+  --accent-foreground: #edeaf2;
+  --destructive: #f58a5c;
+  --border: #37323f;
+  --input: #494354;
+  --ring: #b8adf2;
+
+  --color-primary-soft: #322c4f;
+  --color-sand: #46351d;
+  --color-sand-foreground: #f3cf98;
+
+  --color-cat-milonga: #322b54;
+  --color-cat-milonga-strong: #b9a9f7;
+  --color-cat-practica: #1f364b;
+  --color-cat-practica-strong: #8dc1ee;
+  --color-cat-workshop: #213a26;
+  --color-cat-workshop-strong: #8ecf98;
+  --color-cat-festival: #4a2721;
+  --color-cat-festival-strong: #f5a291;
+  --color-cat-show: #472d19;
+  --color-cat-show-strong: #f2ad74;
+  --color-cat-cafe: #3e3318;
+  --color-cat-cafe-strong: #e0be62;
+  --color-cat-hangout: #462338;
+  --color-cat-hangout-strong: #f09cc5;
+  --color-cat-encuentro: #1b3b37;
+  --color-cat-encuentro-strong: #7dcfc4;
+}
+
+.theme-switching * {
+  transition: none !important;
+}
+
 /* Leaflet overrides: soften the OSM tiles toward the calm mockup palette. */
 .leaflet-container {
   font-family: var(--font-sans);
@@ -170,6 +219,28 @@
 
 .map-tiles-soft .leaflet-tile-pane {
   filter: grayscale(0.55) saturate(0.8) brightness(1.04) contrast(0.92);
+}
+
+/* OSM has no dark tiles: invert them, then rotate the hues back. */
+.dark .leaflet-container .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) grayscale(0.55) brightness(0.9) contrast(0.85);
+}
+
+.dark .leaflet-container {
+  background: var(--muted);
+}
+
+.dark .leaflet-container .leaflet-bar a,
+.dark .leaflet-container .leaflet-popup-content-wrapper,
+.dark .leaflet-container .leaflet-popup-tip,
+.dark .leaflet-container .leaflet-control-attribution {
+  background: var(--card);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+
+.dark .leaflet-container .leaflet-control-attribution a {
+  color: var(--primary);
 }
 
 /* Motion must respect user preference. See AGENTS.md > Styling. */
