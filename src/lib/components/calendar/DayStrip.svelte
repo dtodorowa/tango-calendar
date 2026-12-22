@@ -17,8 +17,10 @@
   const i18n = getI18n();
 </script>
 
+<!-- Bleeds into the page's side padding (px-4, lg:px-8 on <main>) so days scroll
+     off the edge of the panel instead of being clipped mid-content. -->
 <nav
-  class="-mx-4 flex snap-x [scrollbar-width:none] gap-1 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0"
+  class="-mx-4 flex snap-x scroll-px-4 [scrollbar-width:none] gap-1 overflow-x-auto px-4 pb-1 lg:-mx-8 lg:scroll-px-8 lg:px-8"
 >
   <button
     type="button"
