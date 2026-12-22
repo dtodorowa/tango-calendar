@@ -26,12 +26,14 @@ export const load: PageServerLoad = async ({ locals, params, parent, url, depend
   if (!configured || !locals.supabase) error(503, 'Supabase is not configured');
 
   const orgIds = memberships.map((membership) => membership.organization.id);
-  const [editable, venues, history] = await Promise.all([
-    getEditableEvent(locals.supabase, params.id, { orgIds, isModerator }),
-    listVenues(locals.supabase, orgIds),
+  const editable = await getEditableEvent(locals.supabase, params.id, { orgIds, isModerator });
+  if (!editable) error(404, 'Event not found');
+  const isOwnEvent = orgIds.includes(editable.entry.series.orgId);
+
+  const [venues, history] = await Promise.all([
+    listVenues(locals.supabase, isOwnEvent ? orgIds : [editable.entry.series.orgId]),
     listHistory(locals.supabase, params.id)
   ]);
-  if (!editable) error(404, 'Event not found');
 
   // Expand with only the "moved" overrides so cancelled dates still show up here,
   // flagged, and can be restored.
@@ -58,9 +60,8 @@ export const load: PageServerLoad = async ({ locals, params, parent, url, depend
   return {
     eventId: series.id,
     status: series.status,
-    title: series.title,
-    organizerName: editable.entry.org.name,
-    isOwnEvent: orgIds.includes(series.orgId),
+    organizer: editable.entry.org,
+    isOwnEvent,
     hiddenReason: editable.hiddenReason,
     history,
     values,
@@ -77,10 +78,10 @@ async function overrideAction(
   event: Parameters<Actions[string]>[0],
   apply: typeof cancelOccurrence
 ) {
-  const { client, orgIds } = await requireOrganizer(event.locals, event.url);
+  const { client, orgIds, isModerator } = await requireOrganizer(event.locals, event.url);
   const date = String((await event.request.formData()).get('date') ?? '');
   if (!DATE_KEY.test(date)) return fail(400, { overrideError: true });
-  if (!(await getEditableEvent(client, event.params.id!, { orgIds, isModerator: false })))
+  if (!(await getEditableEvent(client, event.params.id!, { orgIds, isModerator })))
     error(404, 'Event not found');
   await apply(client, event.params.id!, date);
   return { overrideDone: date };

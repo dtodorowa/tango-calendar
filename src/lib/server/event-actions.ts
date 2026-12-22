@@ -2,6 +2,7 @@
 import { fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { buildSchedule, readEventForm, type EventFormValues } from '$lib/event-form';
 import type { ErrorCode } from '$lib/i18n/dashboard';
+import type { EventStatus } from '$lib/types';
 import { eventSchema, toFieldErrors, type FieldErrors } from '$lib/validation';
 import { requireOrganizer } from './auth';
 import { deeplApiKey } from './env';
@@ -26,24 +27,32 @@ function failure(
 }
 
 export async function saveEventAction(event: RequestEvent, eventId: string | null) {
-  const { client, orgIds } = await requireOrganizer(event.locals, event.url);
+  const { client, orgIds, isModerator } = await requireOrganizer(event.locals, event.url);
   const form = await event.request.formData();
   const values = readEventForm(form);
 
   const parsed = eventSchema.safeParse(values);
   if (!parsed.success) return failure(400, values, toFieldErrors(parsed.error));
   const input = parsed.data;
-  if (!orgIds.includes(input.orgId)) return failure(403, values, {}, 'generic');
 
   let existingRrule: string | null = null;
   let previousPhoto: string | null = null;
+  let status: EventStatus = input.publish ? 'published' : 'draft';
+  let isModerating = false;
   if (eventId) {
-    const existing = await getEditableEvent(client, eventId, { orgIds, isModerator: false });
+    const existing = await getEditableEvent(client, eventId, { orgIds, isModerator });
     if (!existing) return failure(404, values, {}, 'generic');
     existingRrule = existing.entry.series.rrule;
+    isModerating = !orgIds.includes(existing.entry.series.orgId);
+    if (isModerating) {
+      if (input.orgId !== existing.entry.series.orgId) return failure(403, values, {}, 'generic');
+      status = existing.entry.series.status;
+    }
     // Moving the event to another org would strand the photo in the old org's folder.
-    if (existing.entry.series.orgId === input.orgId) previousPhoto = existing.heroPhotoKey;
+    else if (existing.entry.series.orgId === input.orgId) previousPhoto = existing.heroPhotoKey;
   }
+
+  if (!isModerating && !orgIds.includes(input.orgId)) return failure(403, values, {}, 'generic');
 
   const scheduled = buildSchedule(input, existingRrule);
   if ('error' in scheduled) return failure(400, values, { [scheduled.field]: scheduled.error });
@@ -72,7 +81,10 @@ export async function saveEventAction(event: RequestEvent, eventId: string | nul
     }
   }
 
-  const photo = await prepareImage(client, input.orgId, 'events', readImageChange(form, 'photo'));
+  const photoChange = readImageChange(form, 'photo');
+  if (isModerating && photoChange.kind === 'replace') return failure(403, values, {}, 'generic');
+  // A moderator's removal goes through saveEvent, together with their note.
+  const photo = isModerating ? {} : await prepareImage(client, input.orgId, 'events', photoChange);
   if ('error' in photo) return failure(400, values, { photo: photo.error });
 
   const { texts, failed: translationFailed } = await textsToStore(
@@ -87,14 +99,16 @@ export async function saveEventAction(event: RequestEvent, eventId: string | nul
       venueId,
       categories: input.categories,
       tags: input.tags,
-      status: input.publish ? 'published' : 'draft',
+      status,
       rrule: scheduled.schedule.rrule,
       dtstartLocal: scheduled.schedule.dtstartLocal,
       durationMinutes: scheduled.schedule.durationMinutes,
       priceKind: input.priceKind,
       priceAmount: input.priceKind === 'fixed' ? input.priceAmount : null,
       sourceLang: input.sourceLang,
-      translations: texts
+      translations: texts,
+      removePhoto: isModerating && photoChange.kind === 'remove',
+      note: isModerating ? String(form.get('moderationNote') ?? '') : ''
     });
   } catch {
     await finishImageChange(client, 'events', photo, null, false);

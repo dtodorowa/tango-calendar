@@ -416,7 +416,12 @@ export type Database = {
       is_org_owner: { Args: { target_org: string }; Returns: boolean };
       restore_event: { Args: { p_event_id: string }; Returns: undefined };
       save_event: {
-        Args: { p_event: Json; p_id: string; p_translations: Json };
+        Args: {
+          p_event: Json;
+          p_id: string;
+          p_note?: string;
+          p_translations: Json;
+        };
         Returns: string;
       };
     };

@@ -47,6 +47,7 @@ http://127.0.0.1:54324 to read the 6-digit code.
 - `0008_encuentro_category.sql`: adds the `encuentro` category.
 - `0009_keep_edited_translations.sql`: marks translations edited by hand.
 - `0010_moderation.sql`: moderators, hidden events, event history and notices (ADR-0009).
+- `0011_moderator_edits.sql`: moderators correct other organizers' public events.
 
 Every write from the app goes through the anon key and RLS. The service-role key
 is not used anywhere in `src/`.

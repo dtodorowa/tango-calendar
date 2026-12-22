@@ -247,6 +247,9 @@ export interface EventRecord {
   priceAmount: number | null;
   sourceLang: Locale;
   translations: StoredTranslation[];
+  /** A moderator's message to the organizer; ignored for the organizer's own edits. */
+  note: string;
+  removePhoto: boolean;
 }
 
 /** Insert (id null) or update an event plus translations in one transaction. */
@@ -269,12 +272,14 @@ export async function saveEvent(
       duration_minutes: record.durationMinutes,
       price_kind: record.priceKind,
       price_amount: record.priceAmount,
-      source_lang: record.sourceLang
+      source_lang: record.sourceLang,
+      remove_photo: record.removePhoto
     },
     p_translations: record.translations.map(({ isHandEdited, ...text }) => ({
       ...text,
       is_human_edited: isHandEdited
-    }))
+    })),
+    p_note: record.note
   });
   if (error) throw error;
   return data;

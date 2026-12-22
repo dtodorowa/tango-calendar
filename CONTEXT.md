@@ -81,7 +81,7 @@ region list to maintain.
 ## Moderator
 
 A User the super-admin trusts to look after the whole calendar. Can **hide** a published
-Event of any Org, with a reason, and show it again. A hidden Event stays editable for its
+Event of any Org, with a reason, show it again, and correct its details. A hidden Event stays editable for its
 Org but is not public. Moderators can't delete Events, read other Orgs' drafts, or appoint
 moderators. See [ADR-0009](docs/adr/0009-moderation.md).
 

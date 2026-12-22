@@ -22,6 +22,9 @@ events. ADR-0003 calls for a separate, audited path across Orgs.
   `is_moderator()`. Only the super-admin adds rows, in SQL.
 - **Moderators hide events, they don't delete them.** `events.hidden_at` is separate from
   draft/published, so publishing again does not undo it. A reason is required.
+- **Moderators can correct public events**, including texts, dates and venue, with an
+  optional note to the organizer. They can't publish, unpublish, reassign or delete, and
+  can take a photo off an event but not upload one.
 - **The database records every event change** in `event_history`, as a full snapshot
   written when the transaction commits. The app has no write access to it. Entries
   outlive the event.

@@ -17,7 +17,11 @@
 
   const i18n = getI18n();
   const d = $derived(i18n.d);
-  const organizations = $derived(data.memberships.map((membership) => membership.organization));
+  const organizations = $derived(
+    data.isOwnEvent
+      ? data.memberships.map((membership) => membership.organization)
+      : [data.organizer]
+  );
   const failedSave = $derived(form && 'values' in form ? form : null);
 </script>
 
@@ -46,10 +50,10 @@
 
 <div class="flex flex-col gap-1">
   <h1 class="font-display text-step3">
-    {data.isOwnEvent ? d.form.editTitle : data.title[i18n.locale]}
+    {d.form.editTitle}
   </h1>
   {#if !data.isOwnEvent}
-    <p class="text-muted-foreground">{data.organizerName}</p>
+    <p class="text-muted-foreground">{i18n.m.editIntro(data.organizer.name)}</p>
   {/if}
 </div>
 
@@ -80,7 +84,7 @@
   </p>
 {/if}
 
-{#if data.isOwnEvent && data.dates.length > 0}
+{#if data.dates.length > 0}
   <section class="surface flex flex-col gap-3 p-5">
     <div class="flex flex-col gap-1">
       <h2 class="font-display text-step1">{d.form.dates}</h2>
@@ -110,20 +114,19 @@
   </section>
 {/if}
 
-{#if data.isOwnEvent}
-  {#key failedSave}
-    <EventForm
-      action="?/save"
-      values={failedSave?.values ?? data.values}
-      errors={failedSave?.errors}
-      formError={failedSave?.formError}
-      {organizations}
-      venues={data.venues}
-      canTranslate={data.canTranslate}
-      photo={data.photo}
-    />
-  {/key}
-{/if}
+{#key failedSave}
+  <EventForm
+    action="?/save"
+    values={failedSave?.values ?? data.values}
+    errors={failedSave?.errors}
+    formError={failedSave?.formError}
+    {organizations}
+    venues={data.venues}
+    canTranslate={data.canTranslate}
+    photo={data.photo}
+    isModerating={!data.isOwnEvent}
+  />
+{/key}
 
 <EventHistory entries={data.history} />
 

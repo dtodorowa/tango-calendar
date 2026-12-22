@@ -21,6 +21,10 @@ export interface ModerationMessages {
   hideReason: string;
   hideReasonHint: string;
   hiddenDone: string;
+  editIntro: (organizer: string) => string;
+  editNote: string;
+  editNoteHint: string;
+  photoHint: string;
   restore: string;
   restoreTitle: string;
   restoredDone: string;
@@ -43,7 +47,7 @@ export interface ModerationMessages {
 const de: ModerationMessages = {
   title: 'Moderation',
   intro:
-    'Hier kannst du Events aller Veranstalter ausblenden und wieder einblenden. Jede Änderung wird protokolliert, und die Veranstalter sehen sie.',
+    'Hier kannst du Events aller Veranstalter korrigieren, ausblenden und wieder einblenden. Jede Änderung wird protokolliert, und die Veranstalter sehen sie.',
   moderate: 'Moderieren',
   hiddenEvents: 'Ausgeblendete Events',
   noHiddenEvents: 'Zurzeit ist kein Event ausgeblendet.',
@@ -60,6 +64,11 @@ const de: ModerationMessages = {
   hideReason: 'Grund',
   hideReasonHint: 'Der Veranstalter liest diesen Text.',
   hiddenDone: 'Das Event ist ausgeblendet.',
+  editIntro: (organizer) =>
+    `Du bearbeitest ein Event von ${organizer}. Der Veranstalter sieht jede Änderung.`,
+  editNote: 'Nachricht an den Veranstalter (optional)',
+  editNoteHint: 'Zum Beispiel, warum du etwas geändert hast.',
+  photoHint: 'Du kannst das Foto entfernen, aber kein neues hochladen.',
   restore: 'Wieder einblenden',
   restoreTitle: 'Dieses Event ist ausgeblendet',
   restoredDone: 'Das Event ist nicht mehr ausgeblendet.',
@@ -104,7 +113,7 @@ const de: ModerationMessages = {
 const en: ModerationMessages = {
   title: 'Moderation',
   intro:
-    'Hide events from any organizer here, or show them again. Every change is recorded, and organizers can see it.',
+    'Correct or hide events from any organizer here, or show them again. Every change is recorded, and organizers can see it.',
   moderate: 'Moderate',
   hiddenEvents: 'Hidden events',
   noHiddenEvents: 'No event is hidden right now.',
@@ -121,6 +130,11 @@ const en: ModerationMessages = {
   hideReason: 'Reason',
   hideReasonHint: 'The organizer reads this text.',
   hiddenDone: 'The event is hidden.',
+  editIntro: (organizer) =>
+    `You are editing an event by ${organizer}. The organizer sees every change.`,
+  editNote: 'Message to the organizer (optional)',
+  editNoteHint: 'For example, why you changed something.',
+  photoHint: 'You can remove the photo, but not upload a new one.',
   restore: 'Show again',
   restoreTitle: 'This event is hidden',
   restoredDone: 'The event is no longer hidden.',
@@ -165,7 +179,7 @@ const en: ModerationMessages = {
 const fr: ModerationMessages = {
   title: 'Modération',
   intro:
-    'Ici, tu peux masquer les événements de tous les organisateurs et les réafficher. Chaque modification est enregistrée et visible par les organisateurs.',
+    'Ici, tu peux corriger, masquer et réafficher les événements de tous les organisateurs. Chaque modification est enregistrée et visible par les organisateurs.',
   moderate: 'Modérer',
   hiddenEvents: 'Événements masqués',
   noHiddenEvents: 'Aucun événement n’est masqué pour le moment.',
@@ -182,6 +196,11 @@ const fr: ModerationMessages = {
   hideReason: 'Motif',
   hideReasonHint: 'L’organisateur lira ce texte.',
   hiddenDone: 'L’événement est masqué.',
+  editIntro: (organizer) =>
+    `Tu modifies un événement de ${organizer}. L’organisateur voit chaque modification.`,
+  editNote: 'Message à l’organisateur (facultatif)',
+  editNoteHint: 'Par exemple, pourquoi tu as modifié quelque chose.',
+  photoHint: 'Tu peux retirer la photo, mais pas en ajouter une nouvelle.',
   restore: 'Réafficher',
   restoreTitle: 'Cet événement est masqué',
   restoredDone: 'L’événement n’est plus masqué.',

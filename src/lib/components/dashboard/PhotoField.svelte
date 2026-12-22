@@ -16,8 +16,10 @@
     current: string | null;
     shape: 'wide' | 'round';
     error?: ErrorCode;
+    /** Off for moderators, who may only take a photo down. */
+    canUpload?: boolean;
   };
-  let { name, label, hint, current, shape, error }: Props = $props();
+  let { name, label, hint, current, shape, error, canUpload = true }: Props = $props();
 
   const i18n = getI18n();
   const d = $derived(i18n.d);
@@ -75,15 +77,17 @@
       {/if}
     </div>
     <div class="flex flex-wrap items-center gap-2">
-      <Button
-        type="button"
-        variant="outline"
-        class="h-10 bg-card"
-        disabled={preparing}
-        onclick={() => input?.click()}
-      >
-        {preparing ? d.media.preparing : shown ? d.media.replace : d.media.choose}
-      </Button>
+      {#if canUpload}
+        <Button
+          type="button"
+          variant="outline"
+          class="h-10 bg-card"
+          disabled={preparing}
+          onclick={() => input?.click()}
+        >
+          {preparing ? d.media.preparing : shown ? d.media.replace : d.media.choose}
+        </Button>
+      {/if}
       {#if shown}
         <Button type="button" variant="ghost" class="h-10" onclick={remove}>
           {d.media.remove}

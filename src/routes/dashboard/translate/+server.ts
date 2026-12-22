@@ -10,8 +10,8 @@ const failure = (status: number, code: ErrorCode) => json({ error: code }, { sta
 
 /** Used by the event form only; not part of the public read API. */
 export const POST: RequestHandler = async ({ locals, url, request, fetch }) => {
-  const { orgIds } = await requireOrganizer(locals, url);
-  if (orgIds.length === 0) error(403, 'Organizers only');
+  const { orgIds, isModerator } = await requireOrganizer(locals, url);
+  if (orgIds.length === 0 && !isModerator) error(403, 'Organizers only');
   if (!deeplApiKey) return failure(503, 'translationFailed');
 
   const parsed = translateRequestSchema.safeParse(await request.json().catch(() => null));
