@@ -47,7 +47,12 @@
   <p class="rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">
     {d.media.photoFailed}
   </p>
-{:else if data.saved && !failedSave}
+{/if}
+{#if data.translationFailed && !failedSave}
+  <p class="rounded-lg bg-sand px-4 py-3 text-sm text-sand-foreground" role="alert">
+    {d.form.savedUntranslated}
+  </p>
+{:else if data.saved && !data.photoFailed && !failedSave}
   <p class="rounded-lg bg-cat-workshop px-4 py-3 text-sm text-cat-workshop-strong" role="status">
     {d.form.saved}
   </p>

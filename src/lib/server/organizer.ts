@@ -18,6 +18,7 @@ import {
 import type { SeriesWithContext } from './data/source';
 import { supabaseUrl } from './env';
 import type { AppSupabaseClient } from './supabase';
+import type { StoredTranslation } from './translate';
 
 const UNIQUE_VIOLATION = '23505';
 
@@ -198,6 +199,7 @@ export async function getEditableEvent(
   ) as EventFormValues['translations'];
 
   const sourceLang: Locale = isLocale(data.source_lang) ? data.source_lang : 'de';
+  const others = LOCALES.filter((locale) => locale !== sourceLang && raw.has(locale));
   return {
     entry,
     heroPhotoKey: data.hero_photo,
@@ -205,6 +207,8 @@ export async function getEditableEvent(
       orgId: data.org_id,
       sourceLang,
       translations,
+      translationMode: others.length > 0 ? 'auto' : 'original',
+      handEdited: others.filter((locale) => raw.get(locale)?.is_human_edited),
       categories: entry.series.categories,
       tags: entry.series.tags,
       ...scheduleToValues(data.rrule, toWallTime(data.dtstart_local), data.duration_minutes),
@@ -233,7 +237,7 @@ export interface EventRecord {
   priceKind: string;
   priceAmount: number | null;
   sourceLang: Locale;
-  translations: { locale: Locale; title: string; description: string; note: string }[];
+  translations: StoredTranslation[];
 }
 
 /** Insert (id null) or update an event plus translations in one transaction. */
@@ -258,7 +262,10 @@ export async function saveEvent(
       price_amount: record.priceAmount,
       source_lang: record.sourceLang
     },
-    p_translations: record.translations
+    p_translations: record.translations.map(({ isHandEdited, ...text }) => ({
+      ...text,
+      is_human_edited: isHandEdited
+    }))
   });
   if (error) throw error;
   return data;

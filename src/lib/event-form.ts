@@ -15,6 +15,9 @@ import {
 import type { Category, Locale, PriceKind, Tag } from '$lib/types';
 import type { EventInput } from '$lib/validation';
 
+/** What visitors in other languages see: translations, or the original text. */
+export type TranslationMode = 'auto' | 'original';
+
 export type RepeatKind = 'once' | 'weekly' | 'monthly' | 'custom';
 
 export interface TranslationValues {
@@ -28,6 +31,9 @@ export interface EventFormValues {
   orgId: string;
   sourceLang: Locale;
   translations: Record<Locale, TranslationValues>;
+  translationMode: TranslationMode;
+  /** Translations the organizer changed; automatic translation leaves them alone. */
+  handEdited: Locale[];
   categories: Category[];
   tags: Tag[];
   date: string;
@@ -49,13 +55,41 @@ export interface EventFormValues {
   publish: boolean;
 }
 
-const emptyTranslation = (): TranslationValues => ({ title: '', description: '', note: '' });
+export const emptyTranslation = (): TranslationValues => ({ title: '', description: '', note: '' });
+
+export function hasText(texts: TranslationValues): boolean {
+  return Object.values(texts).some((text) => text.trim() !== '');
+}
+
+/** The part of the form that deals with languages. */
+export type TextDraft = Pick<EventFormValues, 'sourceLang' | 'translations' | 'handEdited'>;
+
+/**
+ * The organizer picked another original language. If nothing is written in it
+ * yet, what they typed was in that language all along, so the text moves there.
+ * Otherwise the old original stays as a translation they wrote themselves.
+ */
+export function switchSourceLanguage(draft: TextDraft, to: Locale): TextDraft {
+  const { sourceLang: from, translations, handEdited } = draft;
+  if (from === to) return draft;
+  const others = handEdited.filter((locale) => locale !== to);
+  if (hasText(translations[to])) {
+    return { sourceLang: to, translations, handEdited: [...others, from] };
+  }
+  return {
+    sourceLang: to,
+    translations: { ...translations, [to]: translations[from], [from]: emptyTranslation() },
+    handEdited: others
+  };
+}
 
 export function blankEventValues(orgId: string, sourceLang: Locale, date: string): EventFormValues {
   return {
     orgId,
     sourceLang,
     translations: { de: emptyTranslation(), en: emptyTranslation(), fr: emptyTranslation() },
+    translationMode: 'auto',
+    handEdited: [],
     categories: ['milonga'],
     tags: [],
     date,
@@ -95,6 +129,8 @@ export function readEventForm(form: FormData): EventFormValues {
     orgId: text('orgId'),
     sourceLang: text('sourceLang') as Locale,
     translations: { de: translation('de'), en: translation('en'), fr: translation('fr') },
+    translationMode: text('translationMode') === 'original' ? 'original' : 'auto',
+    handEdited: list('handEdited') as Locale[],
     categories: list('categories') as Category[],
     tags: list('tags') as Tag[],
     date: text('date'),

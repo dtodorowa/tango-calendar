@@ -17,10 +17,12 @@ export const POST: RequestHandler = async ({ locals, url, request, fetch }) => {
   const parsed = translateRequestSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return failure(400, 'generic');
 
-  const { sourceLang, ...source } = parsed.data;
-  const result = await translateEventText(sourceLang, source, {
-    apiKey: deeplApiKey,
-    fetchFn: fetch
-  });
+  const { sourceLang, targets, ...source } = parsed.data;
+  const result = await translateEventText(
+    sourceLang,
+    source,
+    { apiKey: deeplApiKey, fetchFn: fetch },
+    targets
+  );
   return 'error' in result ? failure(502, result.error) : json(result);
 };

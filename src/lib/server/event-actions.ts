@@ -2,12 +2,13 @@
 import { fail, redirect, type RequestEvent } from '@sveltejs/kit';
 import { buildSchedule, readEventForm, type EventFormValues } from '$lib/event-form';
 import type { ErrorCode } from '$lib/i18n/dashboard';
-import { LOCALES } from '$lib/types';
-import { eventSchema, toFieldErrors, type EventInput, type FieldErrors } from '$lib/validation';
+import { eventSchema, toFieldErrors, type FieldErrors } from '$lib/validation';
 import { requireOrganizer } from './auth';
+import { deeplApiKey } from './env';
 import { geocode } from './geocode';
 import { finishImageChange, prepareImage, readImageChange } from './media';
 import { createVenue, getEditableEvent, listVenues, saveEvent, setEventPhoto } from './organizer';
+import { textsToStore } from './translate';
 
 export interface EventFormFailure {
   values: EventFormValues;
@@ -22,13 +23,6 @@ function failure(
   formError?: ErrorCode
 ) {
   return fail(status, { values, errors, formError } satisfies EventFormFailure);
-}
-
-function translationsOf(input: EventInput) {
-  return LOCALES.flatMap((locale) => {
-    const { title, description, note } = input.translations[locale];
-    return title ? [{ locale, title, description: description ?? '', note: note ?? '' }] : [];
-  });
 }
 
 export async function saveEventAction(event: RequestEvent, eventId: string | null) {
@@ -81,6 +75,11 @@ export async function saveEventAction(event: RequestEvent, eventId: string | nul
   const photo = await prepareImage(client, input.orgId, 'events', readImageChange(form, 'photo'));
   if ('error' in photo) return failure(400, values, { photo: photo.error });
 
+  const { texts, failed: translationFailed } = await textsToStore(
+    input,
+    deeplApiKey ? { apiKey: deeplApiKey, fetchFn: event.fetch } : null
+  );
+
   let savedId: string;
   try {
     savedId = await saveEvent(client, eventId, {
@@ -95,12 +94,15 @@ export async function saveEventAction(event: RequestEvent, eventId: string | nul
       priceKind: input.priceKind,
       priceAmount: input.priceKind === 'fixed' ? input.priceAmount : null,
       sourceLang: input.sourceLang,
-      translations: translationsOf(input)
+      translations: texts
     });
   } catch {
     await finishImageChange(client, 'events', photo, null, false);
     return failure(500, values, {}, 'generic');
   }
+
+  const outcome = new URLSearchParams({ saved: '1' });
+  if (translationFailed) outcome.set('translationFailed', '1');
 
   if (photo.key !== undefined) {
     try {
@@ -108,9 +110,9 @@ export async function saveEventAction(event: RequestEvent, eventId: string | nul
       await finishImageChange(client, 'events', photo, previousPhoto, true);
     } catch {
       await finishImageChange(client, 'events', photo, null, false);
-      redirect(303, `/dashboard/events/${savedId}?saved=1&photoFailed=1`);
+      outcome.set('photoFailed', '1');
     }
   }
 
-  redirect(303, `/dashboard/events/${savedId}?saved=1`);
+  redirect(303, `/dashboard/events/${savedId}?${outcome}`);
 }

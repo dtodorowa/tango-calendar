@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { translateEventText } from './translate';
+import { textsToStore, translateEventText } from './translate';
 
 const source = { title: 'Milonga im Park', description: 'Bring Wasser mit.', note: '' };
 
@@ -67,5 +67,53 @@ describe('translateEventText', () => {
         error: 'translationFailed'
       });
     }
+  });
+});
+
+describe('textsToStore', () => {
+  const none = { title: null, description: null, note: null };
+  const input = {
+    sourceLang: 'de' as const,
+    translations: {
+      de: { title: 'Milonga', description: null, note: null },
+      en: { title: 'My own title', description: null, note: null },
+      fr: none
+    },
+    translationMode: 'auto' as const,
+    handEdited: ['en' as const]
+  };
+
+  it('translates only the languages without text', async () => {
+    const fetchFn = fakeDeepl();
+    const { texts, failed } = await textsToStore(input, { apiKey: 'key', fetchFn });
+
+    expect(failed).toBe(false);
+    expect(fetchFn).toHaveBeenCalledTimes(1);
+    expect(texts).toEqual([
+      { locale: 'de', title: 'Milonga', description: '', note: '', isHandEdited: true },
+      { locale: 'en', title: 'My own title', description: '', note: '', isHandEdited: true },
+      { locale: 'fr', title: 'FR: Milonga', description: '', note: '', isHandEdited: false }
+    ]);
+  });
+
+  it('stores only the original when the organizer wants that', async () => {
+    const fetchFn = fakeDeepl();
+    const { texts } = await textsToStore(
+      { ...input, translationMode: 'original' },
+      { apiKey: 'key', fetchFn }
+    );
+    expect(texts.map((text) => text.locale)).toEqual(['de']);
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
+
+  it('keeps what is written when DeepL fails or is not configured', async () => {
+    const fetchFn = vi.fn<typeof fetch>(async () => new Response('{}', { status: 456 }));
+    const broken = await textsToStore(input, { apiKey: 'key', fetchFn });
+    const unconfigured = await textsToStore(input, null);
+
+    expect(broken.failed).toBe(true);
+    expect(unconfigured.failed).toBe(false);
+    expect(broken.texts.map((text) => text.locale)).toEqual(['de', 'en']);
+    expect(unconfigured.texts).toEqual(broken.texts);
   });
 });

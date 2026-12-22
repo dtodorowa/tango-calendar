@@ -46,7 +46,7 @@ const de: PrivacyMessages = {
       paragraphs: [
         'Wir speichern deine E-Mail-Adresse, deine Sprache und den Zeitpunkt deiner Anmeldungen. Konten, Events und Fotos liegen in einer Datenbank von Supabase in Irland. Anmelde-E-Mails verschickt Lettermint (Niederlande). Rechtsgrundlage ist die Bereitstellung deines Kontos (Art. 6 Abs. 1 lit. b DSGVO).',
         'Kontaktdaten, Links, Events und Fotos, die du für dein Veranstalterprofil einträgst, sind öffentlich. Standort- und Kameradaten entfernen wir aus Fotos beim Hochladen. Adressen neuer Orte senden wir an OpenStreetMap, um sie auf der Karte zu finden.',
-        'Wenn du beim Bearbeiten eines Events auf Übersetzen klickst, senden wir Titel, Beschreibung und Hinweis an DeepL (Deutschland). DeepL kann diese Texte speichern. Schreib dort also nichts Vertrauliches hinein. Ohne diesen Klick geht nichts an DeepL.'
+        'Wenn bei einem Event „Automatisch übersetzen“ gewählt ist, senden wir beim Speichern oder Ansehen der Übersetzungen Titel, Beschreibung und Hinweis an DeepL (Deutschland). Bei neuen Events ist das voreingestellt. DeepL kann diese Texte speichern. Schreib dort also nichts Vertrauliches hinein. Wählst du „Nur mein Text“, geht nichts an DeepL.'
       ]
     },
     {
@@ -106,7 +106,7 @@ const en: PrivacyMessages = {
       paragraphs: [
         'We store your email address, your language and when you signed in. Accounts, events and photos are kept in a Supabase database in Ireland. Lettermint (Netherlands) sends the sign-in emails. The legal basis is providing your account (Art. 6(1)(b) GDPR).',
         'The contact details, links, events and photos you add to your organizer profile are public. We remove location and camera data from photos when you upload them. We send the addresses of new venues to OpenStreetMap to find them on the map.',
-        'If you click Translate while editing an event, we send its title, description and note to DeepL (Germany). DeepL may store these texts, so don’t put anything confidential in them. Nothing goes to DeepL unless you click.'
+        'If “Translate automatically” is selected for an event, we send its title, description and note to DeepL (Germany) when you save it or view its translations. New events start with this selected. DeepL may store these texts, so don’t put anything confidential in them. If you choose “Only show my text”, nothing goes to DeepL.'
       ]
     },
     {
@@ -166,7 +166,7 @@ const fr: PrivacyMessages = {
       paragraphs: [
         'Nous enregistrons ton adresse e-mail, ta langue et la date de tes connexions. Les comptes, événements et photos sont conservés dans une base de données Supabase en Irlande. Lettermint (Pays-Bas) envoie les e-mails de connexion. La base légale est la fourniture de ton compte (art. 6, par. 1, point b du RGPD).',
         'Les coordonnées, liens, événements et photos que tu ajoutes à ton profil d’organisateur sont publics. Nous supprimons les données de localisation et d’appareil des photos lors de l’envoi. Nous transmettons l’adresse des nouveaux lieux à OpenStreetMap pour les situer sur la carte.',
-        'Si tu cliques sur Traduire en modifiant un événement, nous envoyons son titre, sa description et sa note à DeepL (Allemagne). DeepL peut conserver ces textes : n’y mets donc rien de confidentiel. Sans ce clic, rien n’est transmis à DeepL.'
+        'Si « Traduire automatiquement » est sélectionné pour un événement, nous envoyons son titre, sa description et sa note à DeepL (Allemagne) quand tu l’enregistres ou consultes ses traductions. C’est le réglage par défaut des nouveaux événements. DeepL peut conserver ces textes : n’y mets donc rien de confidentiel. Si tu choisis « Seulement mon texte », rien n’est transmis à DeepL.'
       ]
     },
     {

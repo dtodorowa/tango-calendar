@@ -55,21 +55,24 @@ export type OrganizerInput = z.output<typeof organizerSchema>;
 const dateKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, code('invalidDate'));
 const timeOfDay = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, code('invalidTime'));
 
+export const TEXT_LIMITS = { title: 160, description: 4000, note: 120 } as const;
+
 const translation = z.object({
-  title: optionalText(160),
-  description: optionalText(4000),
-  note: optionalText(120)
+  title: optionalText(TEXT_LIMITS.title),
+  description: optionalText(TEXT_LIMITS.description),
+  note: optionalText(TEXT_LIMITS.note)
 });
 
 /** The event form's "translate" request. Texts go to DeepL as typed, so no trimming. */
 export const translateRequestSchema = z.object({
   sourceLang: z.enum(LOCALES),
+  targets: z.array(z.enum(LOCALES)).min(1).max(LOCALES.length),
   title: z
     .string()
-    .max(160)
+    .max(TEXT_LIMITS.title)
     .refine((value) => value.trim() !== ''),
-  description: z.string().max(4000),
-  note: z.string().max(120)
+  description: z.string().max(TEXT_LIMITS.description),
+  note: z.string().max(TEXT_LIMITS.note)
 });
 
 export const eventSchema = z
@@ -78,6 +81,8 @@ export const eventSchema = z
     orgId: z.guid(code('required')),
     sourceLang: z.enum(LOCALES, code('required')),
     translations: z.object({ de: translation, en: translation, fr: translation }),
+    translationMode: z.enum(['auto', 'original']),
+    handEdited: z.array(z.enum(LOCALES)),
     categories: z.array(z.enum(CATEGORIES)).min(1, code('pickCategory')),
     tags: z.array(z.enum(TAGS)),
     date: dateKey,

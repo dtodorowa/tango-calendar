@@ -25,7 +25,7 @@ it via API; booking stays entirely inside tkRaum.
 | Location       | **Auto-geocode** venue → lat/lng + city/area/country; EU/OSM map tiles                               | —    |
 | Category       | **Curated, growable** list; Event.category defaults from Org                                         | —    |
 | Embedding      | **API + host SSR primary; iframe fallback**; own SSR site = SEO home                                 | 0005 |
-| Translation    | **On demand**: one click fills the other languages (DeepL), organizer edits, then saves              | —    |
+| Translation    | **Automatic on save** (DeepL), editable; or the organizer shows only the original text               | —    |
 | Trust & safety | **Publish-now + guardrails + super-admin takedown/ban**                                              | —    |
 | Media          | **Eager webp on upload**, EXIF-stripped, 2–3 sizes in Supabase Storage                               | —    |
 | Auth           | **Passwordless** magic-link + OTP; invite-by-email org join                                          | —    |
@@ -61,7 +61,7 @@ bans             email, org_id?, reason, created_by, created_at
 - Venue: create with address → geocode.
 - Event: create/edit with friendly recurrence; publish toggle; one hero photo
   (webp pipeline); category.
-- One-click translation to {de, en, fr} in the event form, editable before saving.
+- Automatic translation to {de, en, fr} on save, editable, with an original-only option.
 - Own SSR public site: month / list / map views; event detail; org and city pages.
 - **Read API** (JSON) + `.ics` feed.
 - **iframe embed** with auto-height + view/filter params.

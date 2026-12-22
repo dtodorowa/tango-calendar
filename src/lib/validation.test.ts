@@ -12,6 +12,8 @@ const validEvent = {
     en: blankTranslation,
     fr: blankTranslation
   },
+  translationMode: 'auto',
+  handEdited: [],
   categories: ['milonga'],
   tags: [],
   date: '2026-10-07',

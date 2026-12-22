@@ -28,7 +28,10 @@ export type VenueRow = Pick<
   Tables<'venues'>,
   'id' | 'org_id' | 'name' | 'address' | 'lat' | 'lng' | 'city' | 'country'
 >;
-export type I18nRow = Pick<Tables<'event_i18n'>, 'locale' | 'title' | 'description' | 'note'>;
+export type I18nRow = Pick<
+  Tables<'event_i18n'>,
+  'locale' | 'title' | 'description' | 'note' | 'is_human_edited'
+>;
 export type OverrideRow = Pick<
   Tables<'occurrence_overrides'>,
   'occ_date' | 'status' | 'override_start_local'
@@ -62,7 +65,7 @@ export const EVENT_SELECT = `
   duration_minutes, price_kind, price_amount, source_lang, hero_photo,
   organizations ( id, name, slug, email, phone, website, social_links, logo ),
   venues ( id, org_id, name, address, lat, lng, city, country ),
-  event_i18n ( locale, title, description, note ),
+  event_i18n ( locale, title, description, note, is_human_edited ),
   occurrence_overrides ( occ_date, status, override_start_local )
 `;
 

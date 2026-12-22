@@ -29,7 +29,7 @@ Companion docs:
 - **Multi-tenant from day one.** Every Org-owned row is scoped by `org_id` and
   guarded by **Row-Level Security**. Never rely on app-layer checks alone.
 - **User-facing copy** is trilingual (de/en/fr) and centralised, never hardcoded.
-  Event _content_ is machine-translated + cached; UI _chrome_ copy lives in a
+  Event _content_ is machine-translated on save; UI _chrome_ copy lives in a
   content module.
 - **No em dashes (`—`) in user-facing copy.** Hard rule.
 - **Before finishing:** run `pnpm format`, then `pnpm check`, `pnpm test`

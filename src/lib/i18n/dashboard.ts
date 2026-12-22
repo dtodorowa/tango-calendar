@@ -102,12 +102,20 @@ export interface DashboardMessages {
     description: string;
     translations: string;
     translationsHint: string;
-    originalText: string;
-    optionalTranslation: string;
-    translate: (languages: string) => string;
     translating: string;
-    translated: string;
-    translateHint: string;
+    translateAgain: string;
+    otherLanguages: string;
+    otherLanguagesAuto: string;
+    otherLanguagesManual: string;
+    otherLanguagesOriginal: string;
+    autoHint: (languages: string) => string;
+    manualHint: string;
+    originalHint: string;
+    translationsRemoved: string;
+    checkTranslations: string;
+    handEdited: string;
+    done: string;
+    savedUntranslated: string;
     translateConfirm: (languages: string) => string;
     note: string;
     noteHint: string;
@@ -255,20 +263,28 @@ const de: DashboardMessages = {
     editTitle: 'Event bearbeiten',
     organizer: 'Veranstalter',
     sectionWhat: 'Was',
-    language: 'Sprache des Textes',
+    language: 'Du schreibst auf',
     title: 'Titel',
-    description: 'Beschreibung',
-    translations: 'Übersetzungen (optional)',
-    translationsHint: 'Leer gelassene Sprachen zeigen deinen Originaltext.',
-    originalText: 'Originaltext',
-    optionalTranslation: 'Übersetzung, optional',
-    translate: (languages) => `Übersetzen: ${languages}`,
+    description: 'Beschreibung (optional)',
+    translations: 'Übersetzungen',
+    translationsHint: 'Ändere, was nicht passt. Gespeichert wird zusammen mit dem Event.',
     translating: 'Wird übersetzt…',
-    translated: 'Übersetzt. Bitte kurz durchlesen, anpassen und dann speichern.',
-    translateHint:
-      'Füllt die anderen Sprachen mit DeepL aus. Dafür braucht es einen Titel im Originaltext. Du kannst danach alles ändern.',
+    translateAgain: 'Neu übersetzen',
+    otherLanguages: 'Für Besucher mit anderer Sprache',
+    otherLanguagesAuto: 'Automatisch übersetzen',
+    otherLanguagesManual: 'Eigene Übersetzungen',
+    otherLanguagesOriginal: 'Nur mein Text',
+    autoHint: (languages) => `DeepL übersetzt beim Speichern: ${languages}.`,
+    manualHint: 'Leere Sprachen zeigen deinen Text.',
+    originalHint: 'Alle lesen deinen Text so, wie er ist.',
+    translationsRemoved: 'Deine Übersetzungen werden beim Speichern entfernt.',
+    checkTranslations: 'Übersetzungen ansehen',
+    handEdited: 'Von dir geändert. Wird nicht mehr automatisch angepasst.',
+    done: 'Fertig',
+    savedUntranslated:
+      'Gespeichert, aber die Übersetzung hat nicht geklappt. Bis dahin sehen alle deinen Originaltext. Speichere später noch einmal.',
     translateConfirm: (languages) => `Vorhandene Texte ersetzen (${languages})?`,
-    note: 'Kurzer Hinweis',
+    note: 'Kurzer Hinweis (optional)',
     noteHint: 'Erscheint als kleines Etikett, z. B. „Regenabsage per WhatsApp“.',
     categories: 'Art',
     tags: 'Merkmale',
@@ -413,20 +429,28 @@ const en: DashboardMessages = {
     editTitle: 'Edit event',
     organizer: 'Organizer',
     sectionWhat: 'What',
-    language: 'Language of the text',
+    language: 'You are writing in',
     title: 'Title',
-    description: 'Description',
-    translations: 'Translations (optional)',
-    translationsHint: 'Languages left empty show your original text.',
-    originalText: 'Original text',
-    optionalTranslation: 'Translation, optional',
-    translate: (languages) => `Translate into ${languages}`,
+    description: 'Description (optional)',
+    translations: 'Translations',
+    translationsHint: 'Change what you like. It is saved together with the event.',
     translating: 'Translating…',
-    translated: 'Translated. Read it through, change what you like, then save.',
-    translateHint:
-      'Fills in the other languages with DeepL. The original text needs a title first. You can edit everything afterwards.',
+    translateAgain: 'Translate again',
+    otherLanguages: 'For visitors in other languages',
+    otherLanguagesAuto: 'Translate automatically',
+    otherLanguagesManual: 'My own translations',
+    otherLanguagesOriginal: 'Only show my text',
+    autoHint: (languages) => `DeepL translates it when you save: ${languages}.`,
+    manualHint: 'Languages left empty show your text.',
+    originalHint: 'Everyone reads your text as you wrote it.',
+    translationsRemoved: 'Your translations will be removed when you save.',
+    checkTranslations: 'See translations',
+    handEdited: 'Changed by you, so it no longer updates automatically.',
+    done: 'Done',
+    savedUntranslated:
+      'Saved, but the translation did not work. For now everyone sees your original text. Save again later to retry.',
     translateConfirm: (languages) => `Replace the existing text (${languages})?`,
-    note: 'Short note',
+    note: 'Short note (optional)',
     noteHint: 'Shown as a small label, e.g. “Rain alert via WhatsApp”.',
     categories: 'Type',
     tags: 'Features',
@@ -573,20 +597,28 @@ const fr: DashboardMessages = {
     editTitle: 'Modifier l’événement',
     organizer: 'Organisateur',
     sectionWhat: 'Quoi',
-    language: 'Langue du texte',
+    language: 'Tu écris en',
     title: 'Titre',
-    description: 'Description',
-    translations: 'Traductions (facultatif)',
-    translationsHint: 'Les langues laissées vides affichent ton texte original.',
-    originalText: 'Texte original',
-    optionalTranslation: 'Traduction, facultative',
-    translate: (languages) => `Traduire : ${languages}`,
+    description: 'Description (facultatif)',
+    translations: 'Traductions',
+    translationsHint: 'Modifie ce que tu veux. Tout est enregistré avec l’événement.',
     translating: 'Traduction en cours…',
-    translated: 'C’est traduit. Relis, modifie si besoin, puis enregistre.',
-    translateHint:
-      'Remplit les autres langues avec DeepL. Le texte original doit d’abord avoir un titre. Tu peux tout modifier ensuite.',
+    translateAgain: 'Traduire à nouveau',
+    otherLanguages: 'Pour les visiteurs d’une autre langue',
+    otherLanguagesAuto: 'Traduire automatiquement',
+    otherLanguagesManual: 'Mes propres traductions',
+    otherLanguagesOriginal: 'Seulement mon texte',
+    autoHint: (languages) => `DeepL traduit à l’enregistrement : ${languages}.`,
+    manualHint: 'Les langues vides affichent ton texte.',
+    originalHint: 'Tout le monde lit ton texte tel quel.',
+    translationsRemoved: 'Tes traductions seront supprimées à l’enregistrement.',
+    checkTranslations: 'Voir les traductions',
+    handEdited: 'Modifié par toi, donc plus mis à jour automatiquement.',
+    done: 'Terminé',
+    savedUntranslated:
+      'Enregistré, mais la traduction n’a pas fonctionné. Pour l’instant, tout le monde voit ton texte original. Enregistre à nouveau plus tard.',
     translateConfirm: (languages) => `Remplacer les textes existants (${languages}) ?`,
-    note: 'Petite note',
+    note: 'Petite note (facultatif)',
     noteHint: 'Affichée comme une étiquette, par ex. « Annulation pluie par WhatsApp ».',
     categories: 'Type',
     tags: 'Caractéristiques',

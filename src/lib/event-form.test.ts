@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { buildSchedule, durationMinutes, scheduleToValues } from './event-form';
+import {
+  blankEventValues,
+  buildSchedule,
+  durationMinutes,
+  scheduleToValues,
+  switchSourceLanguage
+} from './event-form';
 import type { EventInput } from './validation';
 
 const input: EventInput = {
@@ -10,6 +16,8 @@ const input: EventInput = {
     en: { title: null, description: null, note: null },
     fr: { title: null, description: null, note: null }
   },
+  translationMode: 'original',
+  handEdited: [],
   categories: ['milonga'],
   tags: [],
   date: '2026-10-05', // Monday
@@ -87,5 +95,35 @@ describe('scheduleToValues', () => {
     expect(
       scheduleToValues('FREQ=WEEKLY;INTERVAL=2;BYDAY=WE', '2026-01-07T20:00', 60).repeatKind
     ).toBe('custom');
+  });
+});
+
+describe('switchSourceLanguage', () => {
+  const blank = { title: '', description: '', note: '' };
+  const german = { title: 'Milonga am Fluss', description: 'Mit Musik', note: '' };
+  const english = { title: 'Riverside Milonga', description: '', note: '' };
+  const empty = blankEventValues('x', 'de', '2026-10-05').translations;
+
+  it('moves what was typed into a language that is still empty', () => {
+    const draft = {
+      sourceLang: 'de' as const,
+      translations: { ...empty, de: german },
+      handEdited: []
+    };
+    expect(switchSourceLanguage(draft, 'en')).toEqual({
+      sourceLang: 'en',
+      translations: { de: blank, en: german, fr: blank },
+      handEdited: []
+    });
+  });
+
+  it('keeps both texts and protects the old original when both are written', () => {
+    const translations = { ...empty, de: german, en: english };
+    const draft = { sourceLang: 'de' as const, translations, handEdited: ['en' as const] };
+    expect(switchSourceLanguage(draft, 'en')).toEqual({
+      sourceLang: 'en',
+      translations,
+      handEdited: ['de']
+    });
   });
 });

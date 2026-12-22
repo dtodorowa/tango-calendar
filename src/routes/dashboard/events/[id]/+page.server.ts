@@ -1,5 +1,6 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
+import type { EventFormValues } from '$lib/event-form';
 import { expandSeries } from '$lib/recurrence';
 import { requireOrganizer } from '$lib/server/auth';
 import { saveEventAction } from '$lib/server/event-actions';
@@ -44,14 +45,21 @@ export const load: PageServerLoad = async ({ locals, params, parent, url, depend
     cancelled: cancelled.has(occurrence.dateKey)
   }));
 
+  // Saved without its translations: stay on automatic, so saving again retries.
+  const translationFailed = url.searchParams.has('translationFailed');
+  const values: EventFormValues = translationFailed
+    ? { ...editable.values, translationMode: 'auto' }
+    : editable.values;
+
   return {
     eventId: series.id,
     status: series.status,
-    values: editable.values,
+    values,
     photo: series.heroPhoto ?? null,
     venues,
     dates,
     saved: url.searchParams.has('saved'),
+    translationFailed,
     photoFailed: url.searchParams.has('photoFailed')
   };
 };
