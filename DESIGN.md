@@ -47,7 +47,7 @@ event_i18n       event_id, locale, title, description,
 occurrence_overrides  event_id, occ_date, status(cancelled|moved),
                       override_start, override_venue_id        -- deltas + EXDATE
 photos           id, org_id, original_path, thumb_path, card_path, full_path
-reports          id, event_id, reporter_email, reason, created_at
+event_reports    id, event_id, reason, created_at, resolved_at, resolved_by
 bans             email, org_id?, reason, created_by, created_at
 ```
 

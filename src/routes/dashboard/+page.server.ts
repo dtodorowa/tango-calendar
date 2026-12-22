@@ -5,21 +5,24 @@ import { readOrganizerForm } from '$lib/server/forms';
 import { finishImageChange, prepareImage, readImageChange } from '$lib/server/media';
 import { toEventSummary } from '$lib/server/event-summary';
 import { dismissNotice, listNotices } from '$lib/server/moderation';
+import { countOpenReports } from '$lib/server/reports';
 import { createOrganization, listOrganizerEvents, updateOrganization } from '$lib/server/organizer';
 
 export const load: PageServerLoad = async ({ locals, parent, depends }) => {
   depends('app:dashboard-home');
-  const { configured, memberships } = await parent();
-  if (!configured || !locals.supabase) return { events: [], notices: [] };
+  const { configured, memberships, isModerator } = await parent();
+  if (!configured || !locals.supabase) return { events: [], notices: [], openReports: 0 };
 
   const orgIds = memberships.map((membership) => membership.organization.id);
-  const [events, notices] = await Promise.all([
+  const [events, notices, openReports] = await Promise.all([
     listOrganizerEvents(locals.supabase, orgIds),
-    listNotices(locals.supabase, orgIds)
+    listNotices(locals.supabase, orgIds),
+    isModerator ? countOpenReports(locals.supabase) : 0
   ]);
   return {
     events: events.map(toEventSummary),
-    notices
+    notices,
+    openReports
   };
 };
 

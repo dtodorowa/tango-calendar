@@ -1,6 +1,7 @@
 <script lang="ts">
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
   import EventSummaryList from '$lib/components/dashboard/EventSummaryList.svelte';
+  import ReportList from '$lib/components/moderation/ReportList.svelte';
   import { getI18n } from '$lib/i18n/context';
   import { SITE } from '$lib/site';
   import type { PageProps } from './$types';
@@ -31,6 +32,15 @@
   <h1 class="font-display text-step3">{m.title}</h1>
   <p class="text-muted-foreground">{m.intro}</p>
 </div>
+
+<section class="flex flex-col gap-3">
+  <h2 class="font-display text-step1">{m.reports}</h2>
+  {#if data.reports.length === 0}
+    <p class="surface p-5 text-sm text-muted-foreground">{m.noReports}</p>
+  {:else}
+    <ReportList reports={data.reports} />
+  {/if}
+</section>
 
 {#each sections as section (section.title)}
   <section class="flex flex-col gap-3">

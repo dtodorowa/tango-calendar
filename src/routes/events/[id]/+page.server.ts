@@ -1,8 +1,11 @@
-import { error } from '@sveltejs/kit';
-import type { PageServerLoad } from './$types';
+import { error, fail } from '@sveltejs/kit';
+import type { Actions, PageServerLoad } from './$types';
+import type { ErrorCode } from '$lib/i18n/dashboard';
 import { eventSource, expandAll } from '$lib/server/data';
 import { isModerator } from '$lib/server/moderation';
+import { reportEvent } from '$lib/server/reports';
 import { addDays, localDateKey } from '$lib/time';
+import { reportReasonSchema } from '$lib/validation';
 
 const UPCOMING_DAYS = 84;
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
@@ -35,6 +38,7 @@ export const load: PageServerLoad = async ({ params, url, locals, depends }) => 
 
   return {
     canModerate,
+    canReport: locals.supabase !== null,
     event: {
       id: series.id,
       title: series.title,
@@ -50,4 +54,23 @@ export const load: PageServerLoad = async ({ params, url, locals, depends }) => 
     selected,
     upcoming
   };
+};
+
+export const actions: Actions = {
+  report: async ({ request, locals, params }) => {
+    if (!locals.supabase) return fail(503, { reportError: 'notConfigured' as ErrorCode });
+    const form = await request.formData();
+    // The hidden field was filled in, so this is a bot. Let it think it worked.
+    if (form.get('website')) return { reported: true };
+
+    const parsed = reportReasonSchema.safeParse(form.get('reason') ?? '');
+    if (!parsed.success) {
+      return fail(400, { reportError: parsed.error.issues[0].message as ErrorCode });
+    }
+    const reportError = await reportEvent(locals.supabase, params.id, parsed.data);
+    if (reportError) {
+      return fail(reportError === 'rateLimited' ? 429 : 500, { reportError });
+    }
+    return { reported: true };
+  }
 };

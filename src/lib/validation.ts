@@ -78,6 +78,9 @@ export const translateRequestSchema = z.object({
 /** Same limits as hidden_reason and save_event() in the database. */
 export const HIDE_REASON_LIMIT = 500;
 export const MODERATION_NOTE_LIMIT = 500;
+
+export const REPORT_REASON_LIMIT = 1000;
+export const reportReasonSchema = requiredText(REPORT_REASON_LIMIT);
 export const hideReasonSchema = requiredText(HIDE_REASON_LIMIT);
 
 export const eventSchema = z

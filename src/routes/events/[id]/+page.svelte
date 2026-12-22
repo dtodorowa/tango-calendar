@@ -14,6 +14,7 @@
   import { eventHref, googleMapsHref, organizerHref } from '$lib/components/calendar/links';
   import AppHeader from '$lib/components/layout/AppHeader.svelte';
   import SiteFooter from '$lib/components/layout/SiteFooter.svelte';
+  import ReportDialog from '$lib/components/moderation/ReportDialog.svelte';
   import OrganizerContact from '$lib/components/organizer/OrganizerContact.svelte';
   import { Button } from '$lib/components/ui/button';
   import { formatLongDate, formatShortDate, formatTimeRange } from '$lib/format';
@@ -21,7 +22,7 @@
   import { SITE } from '$lib/site';
   import type { PageProps } from './$types';
 
-  let { data }: PageProps = $props();
+  let { data, form }: PageProps = $props();
 
   const i18n = getI18n();
   const locale = $derived(i18n.locale);
@@ -231,6 +232,13 @@
           <ShieldCheck />
           {i18n.m.moderate}
         </Button>
+      {:else if data.canReport}
+        {#key event.id}
+          <ReportDialog
+            reported={Boolean(form && 'reported' in form)}
+            error={form && 'reportError' in form ? form.reportError : undefined}
+          />
+        {/key}
       {/if}
     </aside>
   </div>

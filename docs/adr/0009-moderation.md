@@ -33,6 +33,9 @@ events. ADR-0003 calls for a separate, audited path across Orgs.
 - **Hiding also sends an email** to the organizer's members, because an organizer may not
   sign in for weeks. A database function gives a moderator those addresses, and only while
   the event is hidden. Everything else is an in-app notice.
+- **Visitors can report an event** without signing in. We store the text but no contact
+  details. The database caps open reports per event and reports per hour; Turnstile can
+  follow if bots get through.
 
 ## Alternatives
 

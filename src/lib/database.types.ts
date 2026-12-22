@@ -102,6 +102,41 @@ export type Database = {
           }
         ];
       };
+      event_reports: {
+        Row: {
+          created_at: string;
+          event_id: string;
+          id: number;
+          reason: string;
+          resolved_at: string | null;
+          resolved_by: string | null;
+        };
+        Insert: {
+          created_at?: string;
+          event_id: string;
+          id?: never;
+          reason: string;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          event_id?: string;
+          id?: never;
+          reason?: string;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'event_reports_event_id_fkey';
+            columns: ['event_id'];
+            isOneToOne: false;
+            referencedRelation: 'events';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
       events: {
         Row: {
           categories: string[];
@@ -421,6 +456,11 @@ export type Database = {
       is_moderator: { Args: never; Returns: boolean };
       is_org_member: { Args: { target_org: string }; Returns: boolean };
       is_org_owner: { Args: { target_org: string }; Returns: boolean };
+      report_event: {
+        Args: { p_event_id: string; p_reason: string };
+        Returns: undefined;
+      };
+      resolve_report: { Args: { p_report_id: number }; Returns: undefined };
       restore_event: { Args: { p_event_id: string }; Returns: undefined };
       save_event: {
         Args: {

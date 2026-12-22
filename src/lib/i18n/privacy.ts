@@ -66,7 +66,8 @@ const de: PrivacyMessages = {
       heading: 'Wie lange wir Daten behalten',
       paragraphs: [
         `Kontodaten und Inhalte behalten wir, bis du sie löschst oder uns um Löschung bittest. Für die Löschung deines Kontos genügt eine E-Mail an ${email}.`,
-        'Zu jedem Event speichern wir einen Änderungsverlauf: was geändert wurde, wann und von welchem Konto. So bleiben Eingriffe der Moderation nachvollziehbar. Veranstalter und Moderation können ihn sehen. Er bleibt auch nach dem Löschen eines Events erhalten, bis du uns um Löschung bittest. Rechtsgrundlage ist unser berechtigtes Interesse an einer nachvollziehbaren Moderation (Art. 6 Abs. 1 lit. f DSGVO).'
+        'Zu jedem Event speichern wir einen Änderungsverlauf: was geändert wurde, wann und von welchem Konto. So bleiben Eingriffe der Moderation nachvollziehbar. Veranstalter und Moderation können ihn sehen. Er bleibt auch nach dem Löschen eines Events erhalten, bis du uns um Löschung bittest. Rechtsgrundlage ist unser berechtigtes Interesse an einer nachvollziehbaren Moderation (Art. 6 Abs. 1 lit. f DSGVO).',
+        'Wenn du ein Event meldest, speichern wir nur deinen Text und den Zeitpunkt, ohne Namen oder E-Mail-Adresse. Die Moderation kann ihn lesen. Er wird mit dem Event gelöscht.'
       ]
     },
     {
@@ -127,7 +128,8 @@ const en: PrivacyMessages = {
       heading: 'How long we keep data',
       paragraphs: [
         `We keep account data and content until you delete it or ask us to. To have your account deleted, email ${email}.`,
-        'For each event we keep a history of changes: what changed, when, and from which account. This makes it possible to check what moderators did. Organizers and moderators can see it. It stays after an event is deleted, until you ask us to remove it. The legal basis is our legitimate interest in accountable moderation (Art. 6(1)(f) GDPR).'
+        'For each event we keep a history of changes: what changed, when, and from which account. This makes it possible to check what moderators did. Organizers and moderators can see it. It stays after an event is deleted, until you ask us to remove it. The legal basis is our legitimate interest in accountable moderation (Art. 6(1)(f) GDPR).',
+        'When you report an event, we only store your text and the time, without a name or email address. Moderators can read it. It is deleted together with the event.'
       ]
     },
     {
@@ -188,7 +190,8 @@ const fr: PrivacyMessages = {
       heading: 'Durée de conservation',
       paragraphs: [
         `Nous conservons les données de compte et les contenus jusqu’à ce que tu les supprimes ou nous le demandes. Pour faire supprimer ton compte, écris à ${email}.`,
-        'Pour chaque événement, nous conservons un historique : ce qui a été modifié, quand et depuis quel compte. Il permet de vérifier les interventions de la modération. Les organisateurs et la modération peuvent le consulter. Il est conservé après la suppression d’un événement, jusqu’à ce que tu nous demandes de l’effacer. La base légale est notre intérêt légitime à une modération transparente (art. 6, par. 1, point f du RGPD).'
+        'Pour chaque événement, nous conservons un historique : ce qui a été modifié, quand et depuis quel compte. Il permet de vérifier les interventions de la modération. Les organisateurs et la modération peuvent le consulter. Il est conservé après la suppression d’un événement, jusqu’à ce que tu nous demandes de l’effacer. La base légale est notre intérêt légitime à une modération transparente (art. 6, par. 1, point f du RGPD).',
+        'Quand tu signales un événement, nous enregistrons seulement ton texte et l’heure, sans nom ni adresse e-mail. La modération peut le lire. Il est supprimé avec l’événement.'
       ]
     },
     {

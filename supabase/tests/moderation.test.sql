@@ -139,6 +139,29 @@ select pg_temp.sign_in(null);
 select is_empty($$ select id from events where id = pg_temp.published_event() $$,
   'publishing again does not unhide');
 
+-- Reports
+select throws_ok($$ select report_event(pg_temp.published_event(), 'x') $$, 'P0002', null,
+  'hidden events cannot be reported');
+select throws_ok($$ select report_event(pg_temp.draft_event(), 'x') $$, 'P0002', null,
+  'nor can drafts');
+select throws_ok($$ insert into event_reports (event_id, reason)
+  values (pg_temp.published_event(), 'x') $$, '42501', null, 'reports only go through the function');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000c');
+select restore_event(pg_temp.published_event());
+select pg_temp.sign_in(null);
+select lives_ok($$ select report_event(pg_temp.published_event(), 'Wrong address')
+  from generate_series(1, 20) $$, 'visitors can report a public event');
+select throws_ok($$ select report_event(pg_temp.published_event(), 'x') $$, '54000', null,
+  'up to a limit');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
+select is_empty($$ select id from event_reports $$, 'organizers cannot read reports');
+select throws_ok($$ select resolve_report(1) $$, '42501', null, 'or resolve them');
+select pg_temp.sign_in('00000000-0000-0000-0000-00000000000c');
+select resolve_report(id) from event_reports;
+select is((select count(*)::int from event_reports where resolved_at is not null), 20,
+  'moderators can read and resolve reports');
+select hide_event(pg_temp.published_event(), 'Again');
+
 -- Notices
 select pg_temp.sign_in('00000000-0000-0000-0000-00000000000a');
 select lives_ok($$ insert into notice_dismissals (history_id)

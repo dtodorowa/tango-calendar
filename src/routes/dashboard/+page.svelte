@@ -28,6 +28,11 @@
   >
     <ShieldCheck size={18} class="text-primary" />
     {i18n.m.title}
+    {#if data.openReports > 0}
+      <span class="rounded-md bg-destructive/10 px-1.5 py-0.5 text-xs text-destructive">
+        {i18n.m.openReports(data.openReports)}
+      </span>
+    {/if}
   </a>
 {/if}
 

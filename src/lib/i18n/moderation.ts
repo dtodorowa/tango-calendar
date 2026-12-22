@@ -30,6 +30,17 @@ export interface ModerationMessages {
   restore: string;
   restoreTitle: string;
   restoredDone: string;
+  report: string;
+  reportTitle: string;
+  reportIntro: string;
+  reportReason: string;
+  reportSend: string;
+  reportDone: string;
+  reports: string;
+  noReports: string;
+  openReports: (count: number) => string;
+  reportResolve: string;
+  reportEventGone: string;
   notices: string;
   noticeHidden: (title: string) => string;
   noticeRestored: (title: string) => string;
@@ -77,6 +88,18 @@ const de: ModerationMessages = {
   restore: 'Wieder einblenden',
   restoreTitle: 'Dieses Event ist ausgeblendet',
   restoredDone: 'Das Event ist nicht mehr ausgeblendet.',
+  report: 'Event melden',
+  reportTitle: 'Event melden',
+  reportIntro:
+    'Stimmt etwas nicht, zum Beispiel falsche Angaben oder Spam? Die Moderation liest deine Meldung. Wir speichern weder Namen noch E-Mail-Adresse und können deshalb nicht antworten.',
+  reportReason: 'Was stimmt nicht?',
+  reportSend: 'Meldung senden',
+  reportDone: 'Danke, deine Meldung ist bei der Moderation angekommen.',
+  reports: 'Offene Meldungen',
+  noReports: 'Zurzeit gibt es keine offenen Meldungen.',
+  openReports: (count) => (count === 1 ? '1 offene Meldung' : `${count} offene Meldungen`),
+  reportResolve: 'Erledigt',
+  reportEventGone: 'Dieses Event ist nicht mehr veröffentlicht.',
   notices: 'Von der Moderation',
   noticeHidden: (title) => `„${title}“ wurde ausgeblendet.`,
   noticeRestored: (title) => `„${title}“ wurde wieder eingeblendet.`,
@@ -146,6 +169,18 @@ const en: ModerationMessages = {
   restore: 'Show again',
   restoreTitle: 'This event is hidden',
   restoredDone: 'The event is no longer hidden.',
+  report: 'Report event',
+  reportTitle: 'Report event',
+  reportIntro:
+    'Is something wrong, such as incorrect details or spam? The moderators read your report. We store no name or email address, so we cannot reply.',
+  reportReason: 'What is wrong?',
+  reportSend: 'Send report',
+  reportDone: 'Thank you, the moderators have your report.',
+  reports: 'Open reports',
+  noReports: 'There are no open reports right now.',
+  openReports: (count) => (count === 1 ? '1 open report' : `${count} open reports`),
+  reportResolve: 'Done',
+  reportEventGone: 'This event is no longer published.',
   notices: 'From the moderators',
   noticeHidden: (title) => `“${title}” was hidden.`,
   noticeRestored: (title) => `“${title}” is no longer hidden.`,
@@ -215,6 +250,18 @@ const fr: ModerationMessages = {
   restore: 'Réafficher',
   restoreTitle: 'Cet événement est masqué',
   restoredDone: 'L’événement n’est plus masqué.',
+  report: 'Signaler l’événement',
+  reportTitle: 'Signaler l’événement',
+  reportIntro:
+    'Quelque chose ne va pas, par exemple des informations fausses ou du spam ? La modération lit ton signalement. Nous n’enregistrons ni nom ni adresse e-mail et ne pouvons donc pas répondre.',
+  reportReason: 'Qu’est-ce qui ne va pas ?',
+  reportSend: 'Envoyer',
+  reportDone: 'Merci, la modération a bien reçu ton signalement.',
+  reports: 'Signalements ouverts',
+  noReports: 'Aucun signalement ouvert pour le moment.',
+  openReports: (count) => (count === 1 ? '1 signalement ouvert' : `${count} signalements ouverts`),
+  reportResolve: 'Traité',
+  reportEventGone: 'Cet événement n’est plus publié.',
   notices: 'De la modération',
   noticeHidden: (title) => `« ${title} » a été masqué.`,
   noticeRestored: (title) => `« ${title} » n’est plus masqué.`,

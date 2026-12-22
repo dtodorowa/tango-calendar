@@ -49,6 +49,7 @@ http://127.0.0.1:54324 to read the 6-digit code.
 - `0010_moderation.sql`: moderators, hidden events, event history and notices (ADR-0009).
 - `0011_moderator_edits.sql`: moderators correct other organizers' public events.
 - `0012_hidden_event_recipients.sql`: who to email when an event is hidden.
+- `0013_event_reports.sql`: visitors report events to the moderators.
 
 Every write from the app goes through the anon key and RLS. The service-role key
 is not used anywhere in `src/`.
