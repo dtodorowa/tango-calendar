@@ -1,6 +1,7 @@
 <script lang="ts">
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
   import { page } from '$app/state';
+  import SocialMeta from '$lib/components/SocialMeta.svelte';
   import EventRow from '$lib/components/calendar/EventRow.svelte';
   import { groupByDay } from '$lib/components/calendar/group';
   import AppHeader from '$lib/components/layout/AppHeader.svelte';
@@ -9,7 +10,6 @@
   import { formatLongDate } from '$lib/format';
   import { getI18n } from '$lib/i18n/context';
   import { SITE } from '$lib/site';
-  import { LOCALES } from '$lib/types';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
@@ -47,21 +47,18 @@
 
 <svelte:head>
   <title>{pageTitle}</title>
-  <meta name="description" content={description} />
-  <link rel="canonical" href={canonical} />
-  {#each LOCALES as locale (locale)}
-    <link rel="alternate" hreflang={locale} href="{canonical}?lang={locale}" />
-  {/each}
-  <meta property="og:title" content={organization.name} />
-  <meta property="og:description" content={description} />
-  <meta property="og:type" content="profile" />
-  <meta property="og:url" content={canonical} />
-  {#if organization.logo}
-    <meta property="og:image" content={organization.logo} />
-  {/if}
   <!-- eslint-disable-next-line svelte/no-at-html-tags -->
   {@html `<script type="application/ld+json">${jsonLd}</script>`}
 </svelte:head>
+
+<SocialMeta
+  title={organization.name}
+  {description}
+  {canonical}
+  type="profile"
+  image={organization.logo}
+  card="summary"
+/>
 
 <AppHeader />
 

@@ -4,6 +4,7 @@
   import ExternalLink from '@lucide/svelte/icons/external-link';
   import MapPin from '@lucide/svelte/icons/map-pin';
   import { page } from '$app/state';
+  import SocialMeta from '$lib/components/SocialMeta.svelte';
   import CategoryBadges from '$lib/components/calendar/CategoryBadges.svelte';
   import EventThumb from '$lib/components/calendar/EventThumb.svelte';
   import EventsMap from '$lib/components/calendar/EventsMap.svelte';
@@ -69,19 +70,18 @@
 
 <svelte:head>
   <title>{pageTitle}</title>
-  <meta name="description" content={description || i18n.t.siteDescription} />
-  <link rel="canonical" href={canonical} />
-  <meta property="og:title" content={title} />
-  <meta property="og:type" content="event" />
-  <meta property="og:url" content={canonical} />
-  {#if event.heroPhoto}
-    <meta property="og:image" content={event.heroPhoto.full} />
-  {/if}
   {#if jsonLd}
     <!-- eslint-disable-next-line svelte/no-at-html-tags -->
     {@html `<script type="application/ld+json">${jsonLd}</script>`}
   {/if}
 </svelte:head>
+
+<SocialMeta
+  {title}
+  description={description || i18n.t.siteDescription}
+  {canonical}
+  image={event.heroPhoto?.full}
+/>
 
 <AppHeader />
 

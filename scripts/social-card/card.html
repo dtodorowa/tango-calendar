@@ -1,0 +1,96 @@
+<!doctype html>
+<!-- After editing, screenshot at 1200 x 630 and save as static/social-card.png. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Social card, 1200 x 630</title>
+    <style>
+      @font-face {
+        font-family: 'DM Sans';
+        src: url('../../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2');
+        font-weight: 100 1000;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        position: relative;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: #473d7f;
+        color: #fff;
+        font-family: 'DM Sans';
+      }
+      .copy {
+        position: absolute;
+        inset: 60px auto 60px 72px;
+        display: flex;
+        flex-direction: column;
+      }
+      .region {
+        margin-top: auto;
+        color: #fbeedb;
+        font-size: 34px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      h1 {
+        margin-top: 18px;
+        font-size: 76px;
+        font-weight: 650;
+        letter-spacing: -0.035em;
+        white-space: nowrap;
+        line-height: 0.98;
+      }
+      .url {
+        margin-top: auto;
+        color: #fbeedb;
+        font-size: 30px;
+        font-weight: 600;
+      }
+      svg {
+        position: absolute;
+        top: 0;
+        right: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="copy">
+      <p class="region">SaarLorLux+</p>
+      <h1>Tango Calendar</h1>
+      <p class="url">tangosaarlorlux.eu</p>
+    </div>
+    <svg width="560" height="630" viewBox="0 0 560 630" id="calendar"></svg>
+    <script>
+      // A month page with two dancers on it.
+      const colours = {
+        8: '#fde4df',
+        3: '#e3eefa',
+        12: '#e2f2e3',
+        20: '#fbeedb',
+        16: '#ddf3f0',
+        24: '#fce7f1'
+      };
+      const size = 86;
+      const gap = 12;
+      let cells = '';
+      for (let index = 0; index < 25; index++) {
+        const x = 64 + (index % 5) * (size + gap);
+        const y = 142 + Math.floor(index / 5) * (size + gap);
+        cells += `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="20" fill="${colours[index] ?? '#f7f5f1'}"/>`;
+      }
+      document.getElementById('calendar').innerHTML = `
+        <rect x="32" y="62" width="700" height="700" rx="44" fill="#fff"/>
+        <path d="M32 116V106a44 44 0 0 1 44-44H560V116Z" fill="#fbeedb"/>
+        <rect x="136" y="34" width="24" height="62" rx="12" fill="#6a55c9"/>
+        <rect x="430" y="34" width="24" height="62" rx="12" fill="#6a55c9"/>
+        ${cells}
+        <circle cx="401" cy="283" r="29" fill="#b2432f"/>
+        <circle cx="205" cy="479" r="29" fill="#1f1d24"/>`;
+    </script>
+  </body>
+</html>

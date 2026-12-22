@@ -7,6 +7,7 @@
     VIEWS,
     type View
   } from '$lib/components/calendar/CalendarToolbar.svelte';
+  import SocialMeta from '$lib/components/SocialMeta.svelte';
   import FilterPanel from '$lib/components/calendar/FilterPanel.svelte';
   import ListView from '$lib/components/calendar/ListView.svelte';
   import MapView from '$lib/components/calendar/MapView.svelte';
@@ -29,7 +30,6 @@
     parseYearMonth,
     shiftMonth
   } from '$lib/time';
-  import { LOCALES } from '$lib/types';
   import type { PageProps } from './$types';
 
   let { data }: PageProps = $props();
@@ -107,16 +107,9 @@
 
 <svelte:head>
   <title>{SITE.fullName}</title>
-  <meta name="description" content={i18n.t.siteDescription} />
-  <link rel="canonical" href={canonical} />
-  {#each LOCALES as locale (locale)}
-    <link rel="alternate" hreflang={locale} href="{canonical}?lang={locale}" />
-  {/each}
-  <meta property="og:title" content={SITE.fullName} />
-  <meta property="og:description" content={i18n.t.siteDescription} />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content={canonical} />
 </svelte:head>
+
+<SocialMeta title={SITE.fullName} description={i18n.t.siteDescription} {canonical} />
 
 <!-- Desktop is an app shell: the page itself never scrolls, the filter sidebar
      and the events pane each scroll on their own. Mobile keeps document scroll. -->
