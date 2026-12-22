@@ -82,6 +82,15 @@ export function formatTimeRange(startIso: string, endIso: string, locale: Locale
   return `${formatTime(startIso, locale)} – ${formatTime(endIso, locale)}`;
 }
 
+/** "22. Dez. 2026, 14:05" */
+export function formatDateTime(iso: string, locale: Locale): string {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: DISPLAY_TZ
+  }).format(new Date(iso));
+}
+
 export function formatEuro(amount: number, locale: Locale): string {
   return new Intl.NumberFormat(INTL_LOCALE[locale], {
     style: 'currency',

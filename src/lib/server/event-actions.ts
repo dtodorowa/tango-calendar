@@ -38,7 +38,7 @@ export async function saveEventAction(event: RequestEvent, eventId: string | nul
   let existingRrule: string | null = null;
   let previousPhoto: string | null = null;
   if (eventId) {
-    const existing = await getEditableEvent(client, eventId, orgIds);
+    const existing = await getEditableEvent(client, eventId, { orgIds, isModerator: false });
     if (!existing) return failure(404, values, {}, 'generic');
     existingRrule = existing.entry.series.rrule;
     // Moving the event to another org would strand the photo in the old org's folder.

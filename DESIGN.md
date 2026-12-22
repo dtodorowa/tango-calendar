@@ -26,7 +26,7 @@ it via API; booking stays entirely inside tkRaum.
 | Category       | **Curated, growable** list; Event.category defaults from Org                                         | —    |
 | Embedding      | **API + host SSR primary; iframe fallback**; own SSR site = SEO home                                 | 0005 |
 | Translation    | **Automatic on save** (DeepL), editable; or the organizer shows only the original text               | —    |
-| Trust & safety | **Publish-now + guardrails + super-admin takedown/ban**                                              | —    |
+| Trust & safety | **Publish-now + guardrails + moderators hide, super-admin bans**                                     | —    |
 | Media          | **Eager webp on upload**, EXIF-stripped, 2–3 sizes in Supabase Storage                               | —    |
 | Auth           | **Passwordless** magic-link + OTP; invite-by-email org join                                          | —    |
 | Import         | **Deferred**; one-time `.ics` upload as fast-follow                                                  | —    |

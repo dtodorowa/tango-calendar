@@ -122,3 +122,15 @@ export interface Occurrence {
   note: Localized | null;
   heroPhoto: Photo | null;
 }
+
+/** One row in an event list behind sign-in. */
+export interface EventSummary {
+  id: string;
+  status: EventStatus | 'hidden';
+  title: Localized;
+  rrule: string;
+  firstDateKey: string;
+  categories: Category[];
+  venue: string;
+  orgName: string;
+}

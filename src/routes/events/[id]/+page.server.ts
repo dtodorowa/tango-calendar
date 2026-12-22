@@ -1,6 +1,7 @@
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { eventSource, expandAll } from '$lib/server/data';
+import { isModerator } from '$lib/server/moderation';
 import { addDays, localDateKey } from '$lib/time';
 
 const UPCOMING_DAYS = 84;
@@ -12,6 +13,9 @@ export const load: PageServerLoad = async ({ params, url, locals, depends }) => 
   const entry = await eventSource(locals).getPublishedSeries(params.id);
   if (!entry) error(404, 'Event not found');
   const { series, org, venue } = entry;
+
+  const canModerate =
+    locals.supabase && (await locals.getUser()) ? await isModerator(locals.supabase) : false;
 
   const todayKey = localDateKey(new Date());
   const upcoming = expandAll([entry], {
@@ -30,6 +34,7 @@ export const load: PageServerLoad = async ({ params, url, locals, depends }) => 
     null;
 
   return {
+    canModerate,
     event: {
       id: series.id,
       title: series.title,

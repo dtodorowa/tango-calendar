@@ -28,6 +28,42 @@ export type Database = {
   };
   public: {
     Tables: {
+      event_history: {
+        Row: {
+          action: string;
+          actor_id: string | null;
+          actor_role: string;
+          created_at: string;
+          event_id: string;
+          id: number;
+          note: string | null;
+          org_id: string;
+          snapshot: Json | null;
+        };
+        Insert: {
+          action: string;
+          actor_id?: string | null;
+          actor_role: string;
+          created_at?: string;
+          event_id: string;
+          id?: never;
+          note?: string | null;
+          org_id: string;
+          snapshot?: Json | null;
+        };
+        Update: {
+          action?: string;
+          actor_id?: string | null;
+          actor_role?: string;
+          created_at?: string;
+          event_id?: string;
+          id?: never;
+          note?: string | null;
+          org_id?: string;
+          snapshot?: Json | null;
+        };
+        Relationships: [];
+      };
       event_i18n: {
         Row: {
           description: string;
@@ -73,6 +109,8 @@ export type Database = {
           dtstart_local: string;
           duration_minutes: number;
           hero_photo: string | null;
+          hidden_at: string | null;
+          hidden_reason: string | null;
           id: string;
           org_id: string;
           price_amount: number | null;
@@ -91,6 +129,8 @@ export type Database = {
           dtstart_local: string;
           duration_minutes: number;
           hero_photo?: string | null;
+          hidden_at?: string | null;
+          hidden_reason?: string | null;
           id?: string;
           org_id: string;
           price_amount?: number | null;
@@ -109,6 +149,8 @@ export type Database = {
           dtstart_local?: string;
           duration_minutes?: number;
           hero_photo?: string | null;
+          hidden_at?: string | null;
+          hidden_reason?: string | null;
           id?: string;
           org_id?: string;
           price_amount?: number | null;
@@ -166,6 +208,44 @@ export type Database = {
             columns: ['org_id'];
             isOneToOne: false;
             referencedRelation: 'organizations';
+            referencedColumns: ['id'];
+          }
+        ];
+      };
+      moderators: {
+        Row: {
+          created_at: string;
+          user_id: string;
+        };
+        Insert: {
+          created_at?: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
+      notice_dismissals: {
+        Row: {
+          history_id: number;
+          user_id: string;
+        };
+        Insert: {
+          history_id: number;
+          user_id?: string;
+        };
+        Update: {
+          history_id?: number;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notice_dismissals_history_id_fkey';
+            columns: ['history_id'];
+            isOneToOne: false;
+            referencedRelation: 'event_history';
             referencedColumns: ['id'];
           }
         ];
@@ -326,8 +406,15 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      event_snapshot: { Args: { p_event_id: string }; Returns: Json };
+      hide_event: {
+        Args: { p_event_id: string; p_reason: string };
+        Returns: undefined;
+      };
+      is_moderator: { Args: never; Returns: boolean };
       is_org_member: { Args: { target_org: string }; Returns: boolean };
       is_org_owner: { Args: { target_org: string }; Returns: boolean };
+      restore_event: { Args: { p_event_id: string }; Returns: undefined };
       save_event: {
         Args: { p_event: Json; p_id: string; p_translations: Json };
         Returns: string;

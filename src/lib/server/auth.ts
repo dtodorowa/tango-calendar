@@ -1,13 +1,13 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { User } from '@supabase/supabase-js';
-import { listMemberships, type Membership } from './organizer';
+import { isModerator } from './moderation';
+import { listMemberships, type EventScope, type Membership } from './organizer';
 import type { AppSupabaseClient } from './supabase';
 
-export interface OrganizerContext {
+export interface OrganizerContext extends EventScope {
   client: AppSupabaseClient;
   user: User;
   memberships: Membership[];
-  orgIds: string[];
 }
 
 /**
@@ -19,11 +19,15 @@ export async function requireOrganizer(locals: App.Locals, url: URL): Promise<Or
   if (!locals.supabase) error(503, 'Supabase is not configured');
   const user = await locals.getUser();
   if (!user) redirect(303, `/login?next=${encodeURIComponent(url.pathname)}`);
-  const memberships = await listMemberships(locals.supabase, user.id);
+  const [memberships, moderator] = await Promise.all([
+    listMemberships(locals.supabase, user.id),
+    isModerator(locals.supabase)
+  ]);
   return {
     client: locals.supabase,
     user,
     memberships,
+    isModerator: moderator,
     orgIds: memberships.map((membership) => membership.organization.id)
   };
 }

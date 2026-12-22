@@ -3,6 +3,9 @@
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
   import ExternalLink from '@lucide/svelte/icons/external-link';
   import EventForm from '$lib/components/dashboard/EventForm.svelte';
+  import EventHistory from '$lib/components/moderation/EventHistory.svelte';
+  import HiddenNotice from '$lib/components/moderation/HiddenNotice.svelte';
+  import ModeratePanel from '$lib/components/moderation/ModeratePanel.svelte';
   import { Button } from '$lib/components/ui/button';
   import { formatShortDate } from '$lib/format';
   import { getI18n } from '$lib/i18n/context';
@@ -30,7 +33,7 @@
     <ArrowLeft size={16} />
     {d.myArea}
   </a>
-  {#if data.status === 'published'}
+  {#if data.status === 'published' && !data.hiddenReason}
     <a
       href="/events/{data.eventId}"
       class="flex items-center gap-1.5 text-sm text-primary hover:underline"
@@ -41,7 +44,26 @@
   {/if}
 </div>
 
-<h1 class="font-display text-step3">{d.form.editTitle}</h1>
+<div class="flex flex-col gap-1">
+  <h1 class="font-display text-step3">
+    {data.isOwnEvent ? d.form.editTitle : data.title[i18n.locale]}
+  </h1>
+  {#if !data.isOwnEvent}
+    <p class="text-muted-foreground">{data.organizerName}</p>
+  {/if}
+</div>
+
+{#if data.hiddenReason && !data.isModerator}
+  <HiddenNotice reason={data.hiddenReason} />
+{/if}
+{#if data.isModerator && (data.status === 'published' || data.hiddenReason)}
+  <ModeratePanel
+    hiddenReason={data.hiddenReason}
+    reason={form && 'reason' in form ? form.reason : undefined}
+    error={form && 'hideError' in form ? form.hideError : undefined}
+    done={form && 'moderated' in form ? form.moderated : undefined}
+  />
+{/if}
 
 {#if data.photoFailed && !failedSave}
   <p class="rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive" role="alert">
@@ -58,7 +80,7 @@
   </p>
 {/if}
 
-{#if data.dates.length > 0}
+{#if data.isOwnEvent && data.dates.length > 0}
   <section class="surface flex flex-col gap-3 p-5">
     <div class="flex flex-col gap-1">
       <h2 class="font-display text-step1">{d.form.dates}</h2>
@@ -88,28 +110,34 @@
   </section>
 {/if}
 
-{#key failedSave}
-  <EventForm
-    action="?/save"
-    values={failedSave?.values ?? data.values}
-    errors={failedSave?.errors}
-    formError={failedSave?.formError}
-    {organizations}
-    venues={data.venues}
-    canTranslate={data.canTranslate}
-    photo={data.photo}
-  />
-{/key}
+{#if data.isOwnEvent}
+  {#key failedSave}
+    <EventForm
+      action="?/save"
+      values={failedSave?.values ?? data.values}
+      errors={failedSave?.errors}
+      formError={failedSave?.formError}
+      {organizations}
+      venues={data.venues}
+      canTranslate={data.canTranslate}
+      photo={data.photo}
+    />
+  {/key}
+{/if}
 
-<form
-  method="POST"
-  action="?/delete"
-  onsubmit={(event) => {
-    if (!confirm(d.form.deleteConfirm)) event.preventDefault();
-  }}
-  class="flex justify-end"
->
-  <Button type="submit" variant="destructive" class="h-11 w-full sm:h-9 sm:w-auto">
-    {d.form.delete}
-  </Button>
-</form>
+<EventHistory entries={data.history} />
+
+{#if data.isOwnEvent}
+  <form
+    method="POST"
+    action="?/delete"
+    onsubmit={(event) => {
+      if (!confirm(d.form.deleteConfirm)) event.preventDefault();
+    }}
+    class="flex justify-end"
+  >
+    <Button type="submit" variant="destructive" class="h-11 w-full sm:h-9 sm:w-auto">
+      {d.form.delete}
+    </Button>
+  </form>
+{/if}

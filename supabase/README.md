@@ -25,6 +25,7 @@ http://127.0.0.1:54324 to read the 6-digit code.
 | Command             | What it does                                                  |
 | ------------------- | ------------------------------------------------------------- |
 | `pnpm db:reset`     | Recreate the database: all migrations, then `seed.sql`.       |
+| `pnpm db:test`      | Check the permission rules in `supabase/tests`.               |
 | `pnpm db:types`     | Regenerate `src/lib/database.types.ts` after a schema change. |
 | `pnpm db:seed-file` | Rewrite `seed.sql` from `src/lib/fixtures.ts`.                |
 | `pnpm db:stop`      | Stop the containers.                                          |
@@ -44,9 +45,40 @@ http://127.0.0.1:54324 to read the 6-digit code.
 - `0006_media.sql`: event photos and organizer logos in Storage.
 - `0007_more_social_links.sql`: raises the social link limit to 15.
 - `0008_encuentro_category.sql`: adds the `encuentro` category.
+- `0009_keep_edited_translations.sql`: marks translations edited by hand.
+- `0010_moderation.sql`: moderators, hidden events, event history and notices (ADR-0009).
 
 Every write from the app goes through the anon key and RLS. The service-role key
 is not used anywhere in `src/`.
+
+## Moderators
+
+There is no screen for this. The person signs in on the site once, then you run this in
+the Supabase SQL editor with their address:
+
+```sql
+insert into moderators (user_id)
+select id from auth.users where email = 'name@example.com';
+```
+
+It takes effect on their next page load. If it says `INSERT 0 0`, they haven't signed in
+with that address yet. To remove someone:
+
+```sql
+delete from moderators
+where user_id = (select id from auth.users where email = 'name@example.com');
+```
+
+To see which moderator did something (the site only says "a moderator"):
+
+```sql
+select h.created_at, h.action, h.note, u.email
+from event_history h join auth.users u on u.id = h.actor_id
+where h.actor_role = 'moderator' order by h.id desc;
+```
+
+Event history outlives deleted events. When an organizer asks for erasure, also run
+`delete from event_history where org_id = '<organizer id>';`.
 
 ## Production project
 

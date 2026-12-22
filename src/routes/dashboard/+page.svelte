@@ -1,8 +1,9 @@
 <script lang="ts">
+  import ShieldCheck from '@lucide/svelte/icons/shield-check';
   import Plus from '@lucide/svelte/icons/plus';
-  import CategoryBadges from '$lib/components/calendar/CategoryBadges.svelte';
+  import EventSummaryList from '$lib/components/dashboard/EventSummaryList.svelte';
   import OrganizerForm from '$lib/components/dashboard/OrganizerForm.svelte';
-  import { describeRepeat } from '$lib/components/dashboard/describe-repeat';
+  import ModerationNotices from '$lib/components/moderation/ModerationNotices.svelte';
   import { Button } from '$lib/components/ui/button';
   import { getI18n } from '$lib/i18n/context';
   import { SITE } from '$lib/site';
@@ -13,12 +14,22 @@
   const i18n = getI18n();
   const d = $derived(i18n.d);
   const hasOrganizer = $derived(data.memberships.length > 0);
-  const failed = $derived(form && !form.ok ? form : null);
+  const failed = $derived(form && 'values' in form ? form : null);
 </script>
 
 <svelte:head>
   <title>{d.myArea} · {SITE.fullName}</title>
 </svelte:head>
+
+{#if data.isModerator}
+  <a
+    href="/dashboard/moderation"
+    class="surface flex items-center gap-2 p-4 text-sm font-medium hover:shadow-md"
+  >
+    <ShieldCheck size={18} class="text-primary" />
+    {i18n.m.title}
+  </a>
+{/if}
 
 {#if !hasOrganizer}
   <div class="flex flex-col gap-2">
@@ -59,42 +70,14 @@
     </Button>
   </div>
 
+  <ModerationNotices notices={data.notices} />
+
   <section class="flex flex-col gap-3">
     <h2 class="font-display text-step1">{d.events.title}</h2>
     {#if data.events.length === 0}
       <p class="surface p-5 text-sm text-muted-foreground">{d.events.none}</p>
     {:else}
-      <ul class="flex flex-col gap-2">
-        {#each data.events as event (event.id)}
-          <li class="surface relative flex flex-col gap-1.5 p-4 hover:shadow-md">
-            <div class="flex flex-wrap items-center gap-2">
-              <CategoryBadges categories={event.categories} />
-              <span
-                class={[
-                  'rounded-md px-1.5 py-0.5 text-xs font-medium',
-                  event.status === 'published'
-                    ? 'bg-cat-workshop text-cat-workshop-strong'
-                    : 'bg-muted text-muted-foreground'
-                ]}
-              >
-                {event.status === 'published' ? d.events.published : d.events.draft}
-              </span>
-            </div>
-            <a
-              href="/dashboard/events/{event.id}"
-              class="font-display text-step1 leading-snug after:absolute after:inset-0 after:rounded-xl"
-            >
-              {event.title[i18n.locale]}
-            </a>
-            <p class="text-sm text-muted-foreground">
-              {describeRepeat(event.rrule, event.firstDateKey, i18n.locale, d)} · {event.venue}
-            </p>
-            {#if data.memberships.length > 1}
-              <p class="text-xs text-muted-foreground">{event.orgName}</p>
-            {/if}
-          </li>
-        {/each}
-      </ul>
+      <EventSummaryList events={data.events} showOrganizer={data.memberships.length > 1} />
     {/if}
   </section>
 {/if}

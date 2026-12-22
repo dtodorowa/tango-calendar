@@ -2,6 +2,7 @@
   import ArrowLeft from '@lucide/svelte/icons/arrow-left';
   import CalendarPlus from '@lucide/svelte/icons/calendar-plus';
   import ExternalLink from '@lucide/svelte/icons/external-link';
+  import ShieldCheck from '@lucide/svelte/icons/shield-check';
   import MapPin from '@lucide/svelte/icons/map-pin';
   import { page } from '$app/state';
   import SocialMeta from '$lib/components/SocialMeta.svelte';
@@ -225,6 +226,12 @@
         <CalendarPlus />
         {i18n.t.addToCalendar}
       </Button>
+      {#if data.canModerate}
+        <Button href="/dashboard/events/{event.id}" variant="outline" class="h-10 gap-2 bg-card">
+          <ShieldCheck />
+          {i18n.m.moderate}
+        </Button>
+      {/if}
     </aside>
   </div>
 </main>

@@ -52,6 +52,8 @@ export type EventRow = Pick<
   | 'price_amount'
   | 'source_lang'
   | 'hero_photo'
+  | 'hidden_at'
+  | 'hidden_reason'
 > & {
   organizations: OrganizationRow | null;
   venues: VenueRow | null;
@@ -63,6 +65,7 @@ export type EventRow = Pick<
 export const EVENT_SELECT = `
   id, org_id, venue_id, categories, tags, status, rrule, dtstart_local, timezone,
   duration_minutes, price_kind, price_amount, source_lang, hero_photo,
+  hidden_at, hidden_reason,
   organizations ( id, name, slug, email, phone, website, social_links, logo ),
   venues ( id, org_id, name, address, lat, lng, city, country ),
   event_i18n ( locale, title, description, note, is_human_edited ),

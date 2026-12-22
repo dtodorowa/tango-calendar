@@ -1,5 +1,6 @@
 // Supabase-backed source. Runs under RLS with the request's client, so anon
-// visitors only ever see published events.
+// visitors only ever see published events. The filters repeat that for signed-in
+// organizers and moderators, whose RLS lets them read more.
 import { supabaseUrl } from '$lib/server/env';
 import type { AppSupabaseClient } from '$lib/server/supabase';
 import { EVENT_SELECT, toOrganization, toSeriesWithContext, type EventRow } from './rows';
@@ -16,7 +17,11 @@ function mapRows(rows: EventRow[]): SeriesWithContext[] {
 export function supabaseSource(client: AppSupabaseClient): EventSource {
   return {
     async listPublishedSeries(orgSlug) {
-      let query = client.from('events').select(EVENT_SELECT).eq('status', 'published');
+      let query = client
+        .from('events')
+        .select(EVENT_SELECT)
+        .eq('status', 'published')
+        .is('hidden_at', null);
       if (orgSlug) {
         const { data: org } = await client
           .from('organizations')
@@ -37,6 +42,7 @@ export function supabaseSource(client: AppSupabaseClient): EventSource {
         .select(EVENT_SELECT)
         .eq('id', id)
         .eq('status', 'published')
+        .is('hidden_at', null)
         .returns<EventRow[]>()
         .maybeSingle();
       if (error) throw error;

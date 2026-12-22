@@ -75,6 +75,9 @@ export const translateRequestSchema = z.object({
   note: z.string().max(TEXT_LIMITS.note)
 });
 
+export const HIDE_REASON_LIMIT = 500;
+export const hideReasonSchema = requiredText(HIDE_REASON_LIMIT);
+
 export const eventSchema = z
   .object({
     // z.guid, not z.uuid: seed ids are md5-derived and not RFC 4122 versioned.

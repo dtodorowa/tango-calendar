@@ -5,6 +5,7 @@ import { getContext, setContext } from 'svelte';
 import type { Locale } from '$lib/types';
 import { dashboardMessages, type DashboardMessages } from './dashboard';
 import { messages, type Messages } from './messages';
+import { moderationMessages, type ModerationMessages } from './moderation';
 
 const KEY = Symbol('i18n');
 
@@ -13,6 +14,8 @@ export interface I18n {
   readonly t: Messages;
   /** Organizer-area copy. */
   readonly d: DashboardMessages;
+  /** Moderation copy. */
+  readonly m: ModerationMessages;
 }
 
 export function setI18n(getLocale: () => Locale): void {
@@ -25,6 +28,9 @@ export function setI18n(getLocale: () => Locale): void {
     },
     get d() {
       return dashboardMessages[getLocale()];
+    },
+    get m() {
+      return moderationMessages[getLocale()];
     }
   });
 }

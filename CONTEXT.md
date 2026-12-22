@@ -78,9 +78,21 @@ Not a stored taxonomy. "Region" is _derived_ from a Venue's geocoded city / admi
 area, or expressed spatially (map bounds, center + radius). There is no manual
 region list to maintain.
 
+## Moderator
+
+A User the super-admin trusts to look after the whole calendar. Can **hide** a published
+Event of any Org, with a reason, and show it again. A hidden Event stays editable for its
+Org but is not public. Moderators can't delete Events, read other Orgs' drafts, or appoint
+moderators. See [ADR-0009](docs/adr/0009-moderation.md).
+
+## Event history
+
+The record of every change to an Event: who acted (organizer or moderator), when, and what
+the Event looked like afterwards. Written by the database, read-only for everyone.
+
 ## Super-admin
 
-The platform operator (you). Can unpublish or delete **any** Event, and suspend or
+The platform operator (you). Appoints moderators. Can unpublish or delete **any** Event, and suspend or
 ban an Org or User across the whole instance. An email-level ban blocks re-signup.
 Distinct from an Org `owner`, whose powers stop at their own Org.
 

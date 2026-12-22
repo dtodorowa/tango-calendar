@@ -140,7 +140,14 @@ export async function createVenue(
 
 export interface DashboardEvent {
   entry: SeriesWithContext;
-  status: 'draft' | 'published';
+  isHidden: boolean;
+}
+
+export function toDashboardEvents(rows: EventRow[]): DashboardEvent[] {
+  return rows.flatMap((row) => {
+    const entry = toSeriesWithContext(row, supabaseUrl);
+    return entry ? [{ entry, isHidden: row.hidden_at !== null }] : [];
+  });
 }
 
 /** All events of these organizers, drafts included (RLS allows members to see them). */
@@ -156,10 +163,7 @@ export async function listOrganizerEvents(
     .order('dtstart_local')
     .returns<EventRow[]>();
   if (error) throw error;
-  return data.flatMap((row) => {
-    const entry = toSeriesWithContext(row, supabaseUrl);
-    return entry ? [{ entry, status: entry.series.status }] : [];
-  });
+  return toDashboardEvents(data);
 }
 
 export interface EditableEvent {
@@ -167,21 +171,25 @@ export interface EditableEvent {
   values: EventFormValues;
   /** Storage key behind `entry.series.heroPhoto`. */
   heroPhotoKey: string | null;
+  /** Set while a moderator keeps the event out of the calendar. */
+  hiddenReason: string | null;
+}
+
+/** Whose events the caller works on. Moderators reach every organizer's; RLS has the last word. */
+export interface EventScope {
+  orgIds: string[];
+  isModerator: boolean;
 }
 
 /** One event as form values, with raw per-locale texts (no fallbacks filled in). */
 export async function getEditableEvent(
   client: AppSupabaseClient,
   id: string,
-  orgIds: string[]
+  { orgIds, isModerator }: EventScope
 ): Promise<EditableEvent | null> {
-  const { data, error } = await client
-    .from('events')
-    .select(EVENT_SELECT)
-    .eq('id', id)
-    .in('org_id', orgIds)
-    .returns<EventRow[]>()
-    .maybeSingle();
+  let query = client.from('events').select(EVENT_SELECT).eq('id', id);
+  if (!isModerator) query = query.in('org_id', orgIds);
+  const { data, error } = await query.returns<EventRow[]>().maybeSingle();
   if (error) throw error;
   if (!data) return null;
   const entry = toSeriesWithContext(data, supabaseUrl);
@@ -203,6 +211,7 @@ export async function getEditableEvent(
   return {
     entry,
     heroPhotoKey: data.hero_photo,
+    hiddenReason: data.hidden_reason,
     values: {
       orgId: data.org_id,
       sourceLang,

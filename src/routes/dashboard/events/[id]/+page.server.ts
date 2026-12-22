@@ -5,6 +5,7 @@ import { expandSeries } from '$lib/recurrence';
 import { requireOrganizer } from '$lib/server/auth';
 import { saveEventAction } from '$lib/server/event-actions';
 import { removeImage } from '$lib/server/media';
+import { hideEvent, listHistory, restoreEvent } from '$lib/server/moderation';
 import {
   cancelOccurrence,
   deleteEvent,
@@ -13,19 +14,22 @@ import {
   restoreOccurrence
 } from '$lib/server/organizer';
 import { addDays, localDateKey } from '$lib/time';
+import { hideReasonSchema } from '$lib/validation';
+import type { ErrorCode } from '$lib/i18n/dashboard';
 
 const UPCOMING_DAYS = 84;
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
 
 export const load: PageServerLoad = async ({ locals, params, parent, url, depends }) => {
   depends('app:dashboard-event');
-  const { configured, memberships } = await parent();
+  const { configured, memberships, isModerator } = await parent();
   if (!configured || !locals.supabase) error(503, 'Supabase is not configured');
 
   const orgIds = memberships.map((membership) => membership.organization.id);
-  const [editable, venues] = await Promise.all([
-    getEditableEvent(locals.supabase, params.id, orgIds),
-    listVenues(locals.supabase, orgIds)
+  const [editable, venues, history] = await Promise.all([
+    getEditableEvent(locals.supabase, params.id, { orgIds, isModerator }),
+    listVenues(locals.supabase, orgIds),
+    listHistory(locals.supabase, params.id)
   ]);
   if (!editable) error(404, 'Event not found');
 
@@ -54,6 +58,11 @@ export const load: PageServerLoad = async ({ locals, params, parent, url, depend
   return {
     eventId: series.id,
     status: series.status,
+    title: series.title,
+    organizerName: editable.entry.org.name,
+    isOwnEvent: orgIds.includes(series.orgId),
+    hiddenReason: editable.hiddenReason,
+    history,
     values,
     photo: series.heroPhoto ?? null,
     venues,
@@ -71,7 +80,8 @@ async function overrideAction(
   const { client, orgIds } = await requireOrganizer(event.locals, event.url);
   const date = String((await event.request.formData()).get('date') ?? '');
   if (!DATE_KEY.test(date)) return fail(400, { overrideError: true });
-  if (!(await getEditableEvent(client, event.params.id!, orgIds))) error(404, 'Event not found');
+  if (!(await getEditableEvent(client, event.params.id!, { orgIds, isModerator: false })))
+    error(404, 'Event not found');
   await apply(client, event.params.id!, date);
   return { overrideDone: date };
 }
@@ -82,9 +92,36 @@ export const actions: Actions = {
   cancelDate: (event) => overrideAction(event, cancelOccurrence),
   restoreDate: (event) => overrideAction(event, restoreOccurrence),
 
+  hide: async ({ request, locals, params, url }) => {
+    const { client, isModerator } = await requireOrganizer(locals, url);
+    if (!isModerator) error(403, 'Moderators only');
+    const reason = String((await request.formData()).get('reason') ?? '');
+    const parsed = hideReasonSchema.safeParse(reason);
+    if (!parsed.success) {
+      return fail(400, { reason, hideError: parsed.error.issues[0].message as ErrorCode });
+    }
+    try {
+      await hideEvent(client, params.id, parsed.data);
+    } catch {
+      return fail(500, { reason, hideError: 'generic' as ErrorCode });
+    }
+    return { moderated: 'hidden' as const };
+  },
+
+  restore: async ({ locals, params, url }) => {
+    const { client, isModerator } = await requireOrganizer(locals, url);
+    if (!isModerator) error(403, 'Moderators only');
+    try {
+      await restoreEvent(client, params.id);
+    } catch {
+      return fail(500, { hideError: 'generic' as ErrorCode });
+    }
+    return { moderated: 'restored' as const };
+  },
+
   delete: async ({ locals, params, url }) => {
     const { client, orgIds } = await requireOrganizer(locals, url);
-    const existing = await getEditableEvent(client, params.id, orgIds);
+    const existing = await getEditableEvent(client, params.id, { orgIds, isModerator: false });
     if (!existing) error(404, 'Event not found');
     await deleteEvent(client, params.id);
     await removeImage(client, existing.heroPhotoKey, 'events');

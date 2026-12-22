@@ -1,31 +1,36 @@
-import { fail, redirect } from '@sveltejs/kit';
+import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { requireOrganizer } from '$lib/server/auth';
 import { readOrganizerForm } from '$lib/server/forms';
 import { finishImageChange, prepareImage, readImageChange } from '$lib/server/media';
+import { toEventSummary } from '$lib/server/event-summary';
+import { dismissNotice, listNotices } from '$lib/server/moderation';
 import { createOrganization, listOrganizerEvents, updateOrganization } from '$lib/server/organizer';
 
-export const load: PageServerLoad = async ({ locals, parent }) => {
+export const load: PageServerLoad = async ({ locals, parent, depends }) => {
+  depends('app:dashboard-home');
   const { configured, memberships } = await parent();
-  if (!configured || !locals.supabase) return { events: [] };
+  if (!configured || !locals.supabase) return { events: [], notices: [] };
 
   const orgIds = memberships.map((membership) => membership.organization.id);
-  const events = await listOrganizerEvents(locals.supabase, orgIds);
+  const [events, notices] = await Promise.all([
+    listOrganizerEvents(locals.supabase, orgIds),
+    listNotices(locals.supabase, orgIds)
+  ]);
   return {
-    events: events.map(({ entry, status }) => ({
-      id: entry.series.id,
-      status,
-      title: entry.series.title,
-      rrule: entry.series.rrule,
-      firstDateKey: entry.series.dtstartLocal.slice(0, 10),
-      categories: entry.series.categories,
-      venue: `${entry.venue.name}, ${entry.venue.city}`,
-      orgName: entry.org.name
-    }))
+    events: events.map(toEventSummary),
+    notices
   };
 };
 
 export const actions: Actions = {
+  dismissNotice: async ({ request, locals, url }) => {
+    const { client } = await requireOrganizer(locals, url);
+    const noticeId = Number((await request.formData()).get('noticeId'));
+    if (!Number.isSafeInteger(noticeId) || noticeId < 1) error(400, 'Invalid notice');
+    await dismissNotice(client, noticeId);
+  },
+
   createOrganizer: async ({ request, locals, url }) => {
     const { client } = await requireOrganizer(locals, url);
     const form = await request.formData();
