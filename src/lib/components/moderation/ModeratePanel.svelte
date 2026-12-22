@@ -13,8 +13,10 @@
     reason?: string;
     error?: ErrorCode;
     done?: 'hidden' | 'restored';
+    /** Undefined when emails are turned off. */
+    emailed?: boolean;
   };
-  let { hiddenReason, reason = '', error, done }: Props = $props();
+  let { hiddenReason, reason = '', error, done, emailed }: Props = $props();
 
   const i18n = getI18n();
   const m = $derived(i18n.m);
@@ -23,7 +25,13 @@
 {#if done}
   <p class="rounded-lg bg-cat-workshop px-4 py-3 text-sm text-cat-workshop-strong" role="status">
     {done === 'hidden' ? m.hiddenDone : m.restoredDone}
+    {#if emailed}{m.emailSent}{/if}
   </p>
+  {#if emailed === false}
+    <p class="rounded-lg bg-sand px-4 py-3 text-sm text-sand-foreground" role="alert">
+      {m.emailFailed}
+    </p>
+  {/if}
 {/if}
 
 <section class="surface flex flex-col gap-4 p-5">

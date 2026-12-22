@@ -66,6 +66,7 @@
     reason={form && 'reason' in form ? form.reason : undefined}
     error={form && 'hideError' in form ? form.hideError : undefined}
     done={form && 'moderated' in form ? form.moderated : undefined}
+    emailed={form && 'emailed' in form ? form.emailed : undefined}
   />
 {/if}
 

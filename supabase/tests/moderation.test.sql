@@ -54,6 +54,8 @@ select pg_temp.sign_in('00000000-0000-0000-0000-00000000000b');
 select is(is_moderator(), false, 'an organizer is not a moderator');
 select throws_ok($$ select hide_event(pg_temp.published_event(), 'x') $$, '42501', null,
   'organizers cannot hide events');
+select throws_ok($$ select * from hidden_event_recipients(pg_temp.published_event()) $$, '42501',
+  null, 'or look up addresses');
 select throws_ok(
   $$ insert into moderators (user_id) values ('00000000-0000-0000-0000-00000000000b') $$,
   '42501', null, 'nobody can make themselves a moderator');
@@ -69,6 +71,10 @@ select is_empty($$ select id from event_history where event_id = pg_temp.draft_e
 select throws_ok($$ select hide_event(pg_temp.published_event(), '  ') $$, '23514', null,
   'hiding needs a reason');
 select lives_ok($$ select hide_event(pg_temp.published_event(), 'Spam') $$, 'moderators can hide');
+select results_eq($$ select email from hidden_event_recipients(pg_temp.published_event()) $$,
+  $$ values ('owner@example.test') $$, 'moderators get addresses for a hidden event');
+select is_empty($$ select * from hidden_event_recipients(pg_temp.draft_event()) $$,
+  'but not for any other event');
 select throws_ok($$ update event_history set note = 'x' $$, '42501', null,
   'moderators cannot change the history');
 select throws_ok($$ delete from event_history $$, '42501', null, 'or delete it');

@@ -48,6 +48,7 @@ http://127.0.0.1:54324 to read the 6-digit code.
 - `0009_keep_edited_translations.sql`: marks translations edited by hand.
 - `0010_moderation.sql`: moderators, hidden events, event history and notices (ADR-0009).
 - `0011_moderator_edits.sql`: moderators correct other organizers' public events.
+- `0012_hidden_event_recipients.sql`: who to email when an event is hidden.
 
 Every write from the app goes through the anon key and RLS. The service-role key
 is not used anywhere in `src/`.
@@ -113,7 +114,10 @@ Event history outlives deleted events. When an organizer asks for erasure, also 
    the email comes in the language the person last used the site in. Accounts
    with no stored locale get all three. Re-paste it whenever the file changes.
 6. Set `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_ANON_KEY` in Vercel.
-7. Google sign-in, optional (ADR-0008):
+7. Email when an event is hidden, optional: set `LETTERMINT_API_TOKEN` (the same project
+   token as in step 4) and `EMAIL_FROM` (`Name <address>` on the verified domain) in
+   Vercel and redeploy. Without them organizers only get the notice on the site.
+8. Google sign-in, optional (ADR-0008):
    - In a Google Cloud project, create a web OAuth client with the redirect URI
      `https://<ref>.supabase.co/auth/v1/callback`.
    - In Supabase, enable **Authentication → Providers → Google** with that client's

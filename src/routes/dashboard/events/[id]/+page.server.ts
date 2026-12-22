@@ -3,6 +3,8 @@ import type { Actions, PageServerLoad } from './$types';
 import type { EventFormValues } from '$lib/event-form';
 import { expandSeries } from '$lib/recurrence';
 import { requireOrganizer } from '$lib/server/auth';
+import { emailFrom, lettermintToken } from '$lib/server/env';
+import { emailHiddenEvent } from '$lib/server/hidden-email';
 import { saveEventAction } from '$lib/server/event-actions';
 import { removeImage } from '$lib/server/media';
 import { hideEvent, listHistory, restoreEvent } from '$lib/server/moderation';
@@ -93,7 +95,7 @@ export const actions: Actions = {
   cancelDate: (event) => overrideAction(event, cancelOccurrence),
   restoreDate: (event) => overrideAction(event, restoreOccurrence),
 
-  hide: async ({ request, locals, params, url }) => {
+  hide: async ({ request, locals, params, url, fetch }) => {
     const { client, isModerator } = await requireOrganizer(locals, url);
     if (!isModerator) error(403, 'Moderators only');
     const reason = String((await request.formData()).get('reason') ?? '');
@@ -106,7 +108,15 @@ export const actions: Actions = {
     } catch {
       return fail(500, { reason, hideError: 'generic' as ErrorCode });
     }
-    return { moderated: 'hidden' as const };
+    if (!lettermintToken || !emailFrom) return { moderated: 'hidden' as const };
+
+    // The event is hidden either way; a failed email only changes what we report.
+    const emailed = await emailHiddenEvent(
+      client,
+      { id: params.id, reason: parsed.data, url: `${url.origin}/dashboard/events/${params.id}` },
+      { token: lettermintToken, from: emailFrom, fetchFn: fetch }
+    ).catch(() => false);
+    return { moderated: 'hidden' as const, emailed };
   },
 
   restore: async ({ locals, params, url }) => {

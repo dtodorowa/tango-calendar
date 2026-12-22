@@ -30,6 +30,9 @@ events. ADR-0003 calls for a separate, audited path across Orgs.
   outlive the event.
 - **Organizers see the history and get a notice** in their area. They see "a moderator",
   not which one. The super-admin can look up `actor_id` in SQL.
+- **Hiding also sends an email** to the organizer's members, because an organizer may not
+  sign in for weeks. A database function gives a moderator those addresses, and only while
+  the event is hidden. Everything else is an in-app notice.
 
 ## Alternatives
 

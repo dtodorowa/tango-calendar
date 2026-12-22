@@ -407,6 +407,13 @@ export type Database = {
         };
       };
       event_snapshot: { Args: { p_event_id: string }; Returns: Json };
+      hidden_event_recipients: {
+        Args: { p_event_id: string };
+        Returns: {
+          email: string;
+          locale: string;
+        }[];
+      };
       hide_event: {
         Args: { p_event_id: string; p_reason: string };
         Returns: undefined;

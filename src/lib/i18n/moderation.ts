@@ -21,6 +21,8 @@ export interface ModerationMessages {
   hideReason: string;
   hideReasonHint: string;
   hiddenDone: string;
+  emailSent: string;
+  emailFailed: string;
   editIntro: (organizer: string) => string;
   editNote: string;
   editNoteHint: string;
@@ -64,6 +66,9 @@ const de: ModerationMessages = {
   hideReason: 'Grund',
   hideReasonHint: 'Der Veranstalter liest diesen Text.',
   hiddenDone: 'Das Event ist ausgeblendet.',
+  emailSent: 'Der Veranstalter hat eine E-Mail bekommen.',
+  emailFailed:
+    'Die E-Mail an den Veranstalter konnte nicht gesendet werden. In seinem Bereich sieht er den Hinweis trotzdem.',
   editIntro: (organizer) =>
     `Du bearbeitest ein Event von ${organizer}. Der Veranstalter sieht jede Änderung.`,
   editNote: 'Nachricht an den Veranstalter (optional)',
@@ -130,6 +135,9 @@ const en: ModerationMessages = {
   hideReason: 'Reason',
   hideReasonHint: 'The organizer reads this text.',
   hiddenDone: 'The event is hidden.',
+  emailSent: 'The organizer was emailed.',
+  emailFailed:
+    'The email to the organizer could not be sent. They still see the notice in their area.',
   editIntro: (organizer) =>
     `You are editing an event by ${organizer}. The organizer sees every change.`,
   editNote: 'Message to the organizer (optional)',
@@ -196,6 +204,9 @@ const fr: ModerationMessages = {
   hideReason: 'Motif',
   hideReasonHint: 'L’organisateur lira ce texte.',
   hiddenDone: 'L’événement est masqué.',
+  emailSent: 'L’organisateur a reçu un e-mail.',
+  emailFailed:
+    'L’e-mail à l’organisateur n’a pas pu être envoyé. Il verra quand même l’avis dans son espace.',
   editIntro: (organizer) =>
     `Tu modifies un événement de ${organizer}. L’organisateur voit chaque modification.`,
   editNote: 'Message à l’organisateur (facultatif)',
