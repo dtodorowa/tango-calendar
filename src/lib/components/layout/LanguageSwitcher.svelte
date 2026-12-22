@@ -33,7 +33,7 @@
       class={cn(
         'rounded-full px-1.5 py-1 text-xs font-semibold uppercase transition-colors sm:px-2',
         locale === i18n.locale
-          ? 'bg-foreground text-background'
+          ? 'bg-primary text-primary-foreground'
           : 'text-muted-foreground hover:text-foreground'
       )}
     >

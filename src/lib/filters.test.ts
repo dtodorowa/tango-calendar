@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest';
 import {
   EMPTY_FILTERS,
-  PRICE_CEILING,
   activeFilterCount,
   applyFilters,
+  citiesOf,
   parseFilters,
   writeFilters
 } from './filters';
@@ -43,7 +43,7 @@ describe('parseFilters / writeFilters', () => {
       query: 'grund',
       categories: ['milonga' as const, 'practica' as const],
       organizer: 'tango-saar',
-      priceMin: 0,
+      cities: ['Metz', 'Saarbrücken'],
       priceMax: 12,
       tags: ['open-air' as const]
     };
@@ -60,13 +60,12 @@ describe('parseFilters / writeFilters', () => {
     const filters = parseFilters(new URLSearchParams('cat=milonga,rave&org=../x&price=abc'));
     expect(filters.categories).toEqual(['milonga']);
     expect(filters.organizer).toBeNull();
-    expect(filters.priceMax).toBe(PRICE_CEILING);
+    expect(filters.priceMax).toBeNull();
   });
 
-  it('clamps and orders the price range', () => {
-    const filters = parseFilters(new URLSearchParams('price=50-5'));
-    expect(filters.priceMin).toBe(5);
-    expect(filters.priceMax).toBe(PRICE_CEILING);
+  it('still reads links shared from the old price slider', () => {
+    expect(parseFilters(new URLSearchParams('price=5-12')).priceMax).toBe(12);
+    expect(parseFilters(new URLSearchParams('price=5-20')).priceMax).toBeNull();
   });
 });
 
@@ -91,13 +90,24 @@ describe('applyFilters', () => {
     expect(ids(result)).toEqual(['festival']);
   });
 
-  it('treats donation as 0 and the ceiling as unbounded', () => {
-    expect(ids(applyFilters(all, { ...EMPTY_FILTERS, priceMax: 5 }, 'de'))).toEqual(['donation']);
+  it('treats donation as free', () => {
+    expect(ids(applyFilters(all, { ...EMPTY_FILTERS, priceMax: 0 }, 'de'))).toEqual(['donation']);
     expect(ids(applyFilters(all, EMPTY_FILTERS, 'de'))).toEqual(ids(all));
-    expect(ids(applyFilters(all, { ...EMPTY_FILTERS, priceMin: 1 }, 'de'))).toEqual([
-      'milonga',
-      'festival'
-    ]);
+  });
+
+  it('filters by any of the chosen cities', () => {
+    const metz = occurrence({ eventId: 'metz', venue: { ...milonga.venue, city: 'Metz' } });
+    const withCities = (cities: string[]) =>
+      ids(applyFilters([milonga, metz], { ...EMPTY_FILTERS, cities }, 'de'));
+    expect(withCities(['Metz'])).toEqual(['metz']);
+    expect(withCities(['Metz', 'Saarbrücken'])).toEqual(['milonga', 'metz']);
+    expect(citiesOf([milonga, metz, milonga])).toEqual(['Metz', 'Saarbrücken']);
+  });
+
+  it('finds events by category and tag names', () => {
+    const search = (query: string) => ids(applyFilters(all, { ...EMPTY_FILTERS, query }, 'de'));
+    expect(search('milonga')).toEqual(['milonga', 'donation']);
+    expect(search('open air')).toEqual(['donation']);
   });
 
   it('requires every selected tag', () => {

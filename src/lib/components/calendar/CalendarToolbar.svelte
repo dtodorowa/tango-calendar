@@ -11,35 +11,36 @@
   import MapIcon from '@lucide/svelte/icons/map';
   import { Button } from '$lib/components/ui/button';
   import { getI18n } from '$lib/i18n/context';
+  import { formatYearMonth, shiftMonth, type YearMonth } from '$lib/time';
   import { cn } from '$lib/utils';
+  import MonthPicker from './MonthPicker.svelte';
 
   type Props = {
-    title: string;
+    month: YearMonth;
+    currentMonth: YearMonth;
     view: View;
-    previousHref: string;
-    nextHref: string;
+    monthHref: (month: YearMonth) => string;
     todayHref: string;
-    isCurrentMonth: boolean;
     viewHref: (view: View) => string;
   };
-  let { title, view, previousHref, nextHref, todayHref, isCurrentMonth, viewHref }: Props =
-    $props();
+  let { month, currentMonth, view, monthHref, todayHref, viewHref }: Props = $props();
 
   const i18n = getI18n();
+  const isCurrentMonth = $derived(formatYearMonth(month) === formatYearMonth(currentMonth));
   const VIEW_ICONS = { list: List, calendar: CalendarDays, map: MapIcon };
 </script>
 
 <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-  <div class="flex items-center gap-2">
+  <div class="flex items-center gap-1 sm:gap-2">
     <h1
-      class="mr-auto font-display text-step1 leading-none whitespace-nowrap capitalize sm:text-step2 md:mr-2 md:text-step3"
+      class="mr-auto font-display text-step1 leading-none whitespace-nowrap sm:text-step2 md:mr-2 md:text-step3"
     >
-      {title}
+      <MonthPicker {month} {currentMonth} {monthHref} />
     </h1>
     <Button
       variant="outline"
       size="icon"
-      href={previousHref}
+      href={monthHref(shiftMonth(month, -1))}
       aria-label={i18n.t.previousMonth}
       data-sveltekit-noscroll
     >
@@ -48,21 +49,26 @@
     <Button
       variant="outline"
       size="icon"
-      href={nextHref}
+      href={monthHref(shiftMonth(month, 1))}
       aria-label={i18n.t.nextMonth}
       data-sveltekit-noscroll
     >
       <ChevronRight />
     </Button>
-    <Button
-      variant="outline"
-      href={todayHref}
-      class={cn('px-3', isCurrentMonth && 'pointer-events-none opacity-50')}
-      aria-disabled={isCurrentMonth}
-      data-sveltekit-noscroll
-    >
-      {i18n.t.today}
-    </Button>
+    {#if view === 'calendar'}
+      <Button
+        variant="outline"
+        href={todayHref}
+        class={cn(
+          'px-2 text-xs sm:px-3 sm:text-sm',
+          isCurrentMonth && 'pointer-events-none opacity-50'
+        )}
+        aria-disabled={isCurrentMonth}
+        data-sveltekit-noscroll
+      >
+        {i18n.t.today}
+      </Button>
+    {/if}
   </div>
 
   <nav
@@ -79,7 +85,7 @@
         class={cn(
           'flex items-center justify-center gap-1.5 rounded-lg px-4 py-1.5 text-sm font-medium transition-colors',
           option === view
-            ? 'bg-sand text-sand-foreground shadow-sm'
+            ? 'bg-primary text-primary-foreground shadow-sm'
             : 'text-muted-foreground hover:text-foreground'
         )}
       >

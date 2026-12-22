@@ -8,15 +8,18 @@
     type View
   } from '$lib/components/calendar/CalendarToolbar.svelte';
   import SocialMeta from '$lib/components/SocialMeta.svelte';
+  import DateRangePicker from '$lib/components/calendar/DateRangePicker.svelte';
   import FilterPanel from '$lib/components/calendar/FilterPanel.svelte';
   import ListView from '$lib/components/calendar/ListView.svelte';
   import MapView from '$lib/components/calendar/MapView.svelte';
   import MonthView from '$lib/components/calendar/MonthView.svelte';
+  import ResultsBar from '$lib/components/calendar/ResultsBar.svelte';
   import SearchField from '$lib/components/calendar/SearchField.svelte';
   import AppHeader from '$lib/components/layout/AppHeader.svelte';
   import SiteFooter from '$lib/components/layout/SiteFooter.svelte';
   import { Button } from '$lib/components/ui/button';
   import * as Drawer from '$lib/components/ui/drawer';
+  import { dateRangeBounds, parseDateRange, type DateRange } from '$lib/date-range';
   import { activeFilterCount, applyFilters, parseFilters, writeFilters } from '$lib/filters';
   import type { Filters } from '$lib/filters';
   import { formatMonthTitle } from '$lib/format';
@@ -28,7 +31,8 @@
     monthBounds,
     monthGrid,
     parseYearMonth,
-    shiftMonth
+    shiftMonth,
+    type YearMonth
   } from '$lib/time';
   import type { PageProps } from './$types';
 
@@ -42,7 +46,6 @@
     const raw = page.url.searchParams.get('view');
     return VIEWS.find((option) => option === raw) ?? 'list';
   });
-  const day = $derived(page.url.searchParams.get('day'));
 
   // Search is local so typing never waits on navigation; it syncs to the URL
   // after a short pause.
@@ -67,6 +70,18 @@
     goto(hrefWith({ day: key }), { replaceState: true, keepFocus: true, noScroll: true });
   }
 
+  function selectRange(range: DateRange | null) {
+    goto(hrefWith({ range, month: null, day: null }), {
+      replaceState: true,
+      keepFocus: true,
+      noScroll: true
+    });
+  }
+
+  function monthHref(option: YearMonth): string {
+    return hrefWith({ month: formatYearMonth(option), day: null, range: null });
+  }
+
   function hrefWith(changes: Record<string, string | null>): string {
     const params = new URLSearchParams(page.url.searchParams);
     for (const [key, value] of Object.entries(changes)) {
@@ -74,12 +89,14 @@
       else params.set(key, value);
     }
     if (query.trim()) params.set('q', query.trim());
+    else params.delete('q');
     const search = params.toString();
     return `${page.url.pathname}${search ? `?${search}` : ''}`;
   }
 
   // --- Month + derived data ------------------------------------------------
   const month = $derived(parseYearMonth(data.month) ?? { year: 2026, month: 1 });
+  const currentMonth = $derived(parseYearMonth(data.currentMonth) ?? month);
   const isCurrentMonth = $derived(data.month === data.currentMonth);
   const weeks = $derived(monthGrid(month));
   const bounds = $derived(monthBounds(month));
@@ -88,20 +105,60 @@
   const inMonth = $derived(
     filtered.filter((o) => o.dateKey >= bounds.firstKey && o.dateKey <= bounds.lastKey)
   );
-  // List + map look forward: in the current month, past days drop off.
-  const listStartKey = $derived(isCurrentMonth ? data.todayKey : bounds.firstKey);
-  const upcoming = $derived(inMonth.filter((o) => o.dateKey >= listStartKey));
+
+  // List and map show a quick range, else search results, else the month. In the
+  // current month they look forward: past days drop off.
+  const range = $derived(
+    isCurrentMonth ? parseDateRange(page.url.searchParams.get('range')) : null
+  );
+  const isSearching = $derived(query.trim() !== '' && data.search !== null);
+  const listBounds = $derived.by(() => {
+    if (range) return dateRangeBounds(range, data.todayKey);
+    return {
+      startKey: isCurrentMonth ? data.todayKey : bounds.firstKey,
+      endKey: bounds.lastKey
+    };
+  });
+  const listed = $derived.by(() => {
+    if (isSearching && !range) {
+      return applyFilters(data.search?.occurrences ?? [], filters, i18n.locale);
+    }
+    return filtered.filter(
+      (o) => o.dateKey >= listBounds.startKey && o.dateKey <= listBounds.endKey
+    );
+  });
 
   const stripDays = $derived.by(() => {
     const days: string[] = [];
-    for (let key = listStartKey; key <= bounds.lastKey; key = addDays(key, 1)) days.push(key);
+    if (isSearching && !range) return days;
+    for (let key = listBounds.startKey; key <= listBounds.endKey; key = addDays(key, 1)) {
+      days.push(key);
+    }
     return days;
+  });
+
+  // A day outside the strip, or one filtered away, falls back to all days.
+  const day = $derived.by(() => {
+    const key = page.url.searchParams.get('day');
+    if (!key || !stripDays.includes(key)) return null;
+    return listed.some((o) => o.dateKey === key) ? key : null;
+  });
+
+  const resultCount = $derived.by(() => {
+    if (view === 'calendar') return inMonth.length;
+    if (view === 'list' && day) return listed.filter((o) => o.dateKey === day).length;
+    return listed.length;
+  });
+
+  const nextMonth = $derived.by(() => {
+    if (range || isSearching) return null;
+    const next = shiftMonth(month, 1);
+    return { title: formatMonthTitle(next, i18n.locale), href: monthHref(next) };
   });
 
   const filterCount = $derived(activeFilterCount(filters));
   let drawerOpen = $state(false);
 
-  const monthTitle = $derived(formatMonthTitle(month, i18n.locale));
   const canonical = $derived(`${page.url.origin}/`);
 </script>
 
@@ -125,6 +182,7 @@
       <FilterPanel
         {filters}
         organizers={data.organizers}
+        cities={data.cities}
         onChange={updateFilters}
         idPrefix="sidebar"
       />
@@ -159,13 +217,14 @@
               <FilterPanel
                 {filters}
                 organizers={data.organizers}
+                cities={data.cities}
                 onChange={updateFilters}
                 idPrefix="drawer"
               />
             </div>
             <Drawer.Footer>
               <Button class="h-11" onclick={() => (drawerOpen = false)}>
-                {i18n.t.showEvents(view === 'calendar' ? inMonth.length : upcoming.length)}
+                {i18n.t.showEvents(resultCount)}
               </Button>
             </Drawer.Footer>
           </Drawer.Content>
@@ -173,13 +232,26 @@
       </div>
 
       <CalendarToolbar
-        title={monthTitle}
+        {month}
+        {currentMonth}
         {view}
-        {isCurrentMonth}
-        previousHref={hrefWith({ month: formatYearMonth(shiftMonth(month, -1)), day: null })}
-        nextHref={hrefWith({ month: formatYearMonth(shiftMonth(month, 1)), day: null })}
-        todayHref={hrefWith({ month: null, day: null })}
+        {monthHref}
+        todayHref={hrefWith({ month: null, day: null, range: null })}
         viewHref={(option) => hrefWith({ view: option === 'list' ? null : option })}
+      />
+
+      {#if view !== 'calendar'}
+        <DateRangePicker selected={range} onSelect={selectRange} />
+      {/if}
+
+      <ResultsBar
+        count={resultCount}
+        {filters}
+        organizers={data.organizers}
+        searchedUntil={view !== 'calendar' && isSearching && !range
+          ? (data.search?.endKey ?? null)
+          : null}
+        onChange={updateFilters}
       />
 
       {#if view === 'calendar'}
@@ -188,18 +260,19 @@
             {weeks}
             occurrences={inMonth}
             todayKey={data.todayKey}
-            dayListHref={(key) => hrefWith({ view: null, day: key })}
+            dayListHref={(key) => hrefWith({ view: null, day: key, range: null })}
           />
         {/key}
       {:else if view === 'map'}
-        <MapView occurrences={upcoming} />
+        <MapView occurrences={listed} />
       {:else}
         <ListView
-          occurrences={upcoming}
+          occurrences={listed}
           {stripDays}
           todayKey={data.todayKey}
           {day}
           onSelectDay={selectDay}
+          {nextMonth}
         />
       {/if}
 

@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { EventPhotoVariant } from '$lib/media';
   import type { Category, Photo } from '$lib/types';
+  import type { ClassValue } from 'svelte/elements';
   import { cn } from '$lib/utils';
   import { primaryStyle } from './category-style';
 
@@ -10,7 +11,7 @@
     /** `full` for the hero on the event page; lists and cards use the small file. */
     variant?: EventPhotoVariant;
     alt?: string;
-    class?: string;
+    class?: ClassValue;
     iconSize?: number;
   };
   let {

@@ -7,16 +7,21 @@ import { WEEKDAYS, type Weekday } from './repeat';
 import { DISPLAY_TZ, addDays, type YearMonth } from './time';
 import type { Locale, Price } from './types';
 
+/** British English: the region reads 24-hour times and day-first dates. */
+const INTL_LOCALE: Record<Locale, string> = { de: 'de', en: 'en-GB', fr: 'fr' };
+
 function keyAsDate(key: string): Date {
   return new Date(`${key}T12:00:00Z`);
 }
 
 function formatKey(key: string, locale: Locale, options: Intl.DateTimeFormatOptions): string {
-  return new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(keyAsDate(key));
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], { ...options, timeZone: 'UTC' }).format(
+    keyAsDate(key)
+  );
 }
 
 export function formatMonthTitle({ year, month }: YearMonth, locale: Locale): string {
-  return new Intl.DateTimeFormat(locale, {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     month: 'long',
     year: 'numeric',
     timeZone: 'UTC'
@@ -31,7 +36,7 @@ export function formatMonthShort(key: string, locale: Locale): string {
   return formatKey(key, locale, { month: 'short' }).replace('.', '');
 }
 
-/** "Sa., 10. Okt." / "Sat, Oct 10" */
+/** "Sa., 10. Okt." / "Sat 10 Oct" */
 export function formatShortDate(key: string, locale: Locale): string {
   return formatKey(key, locale, { weekday: 'short', day: 'numeric', month: 'short' });
 }
@@ -39,6 +44,11 @@ export function formatShortDate(key: string, locale: Locale): string {
 /** "Samstag, 10. Oktober" */
 export function formatLongDate(key: string, locale: Locale): string {
   return formatKey(key, locale, { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+/** "10. Oktober 2026" */
+export function formatFullDate(key: string, locale: Locale): string {
+  return formatKey(key, locale, { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
 /** Monday-first short weekday names for grid headers. */
@@ -60,7 +70,7 @@ export function formatWeekday(
 }
 
 export function formatTime(iso: string, locale: Locale): string {
-  return new Intl.DateTimeFormat(locale, {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     hour: '2-digit',
     minute: '2-digit',
     timeZone: DISPLAY_TZ
@@ -73,7 +83,7 @@ export function formatTimeRange(startIso: string, endIso: string, locale: Locale
 }
 
 export function formatEuro(amount: number, locale: Locale): string {
-  return new Intl.NumberFormat(locale, {
+  return new Intl.NumberFormat(INTL_LOCALE[locale], {
     style: 'currency',
     currency: 'EUR',
     minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,

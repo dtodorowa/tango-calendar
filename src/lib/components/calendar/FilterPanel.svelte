@@ -1,11 +1,10 @@
 <script lang="ts">
+  import MapPin from '@lucide/svelte/icons/map-pin';
   import Users from '@lucide/svelte/icons/users';
   import { Checkbox } from '$lib/components/ui/checkbox';
   import { Label } from '$lib/components/ui/label';
   import * as Select from '$lib/components/ui/select';
-  import { Slider } from '$lib/components/ui/slider';
-  import { formatEuro } from '$lib/format';
-  import { EMPTY_FILTERS, PRICE_CEILING, activeFilterCount, type Filters } from '$lib/filters';
+  import { EMPTY_FILTERS, PRICE_LIMITS, activeFilterCount, type Filters } from '$lib/filters';
   import { getI18n } from '$lib/i18n/context';
   import { CATEGORIES, TAGS, type Category, type Organization, type Tag } from '$lib/types';
   import { cn } from '$lib/utils';
@@ -13,24 +12,16 @@
   type Props = {
     filters: Filters;
     organizers: Organization[];
+    cities: string[];
     onChange: (next: Filters) => void;
     /** Distinguishes ids when the panel renders twice (sidebar + drawer). */
     idPrefix: string;
     class?: string;
   };
-  let { filters, organizers, onChange, idPrefix, class: className }: Props = $props();
+  let { filters, organizers, cities, onChange, idPrefix, class: className }: Props = $props();
 
   const i18n = getI18n();
   const ALL = 'all';
-
-  // Local while dragging; the URL only updates on commit.
-  let priceRange = $derived([filters.priceMin, filters.priceMax]);
-
-  const priceLabel = $derived.by(() => {
-    const [min, max] = priceRange;
-    if (min === 0 && max === PRICE_CEILING) return i18n.t.anyPrice;
-    return i18n.t.priceRange(min, max === PRICE_CEILING ? null : max);
-  });
 
   const selectedOrganizer = $derived(organizers.find((o) => o.slug === filters.organizer));
 
@@ -65,6 +56,27 @@
   </fieldset>
 
   <div class="flex flex-col gap-2.5">
+    <Label for="{idPrefix}-city">{i18n.t.where}</Label>
+    <Select.Root
+      type="multiple"
+      value={filters.cities}
+      onValueChange={(value) => onChange({ ...filters, cities: value })}
+    >
+      <Select.Trigger id="{idPrefix}-city" class="h-10 w-full bg-card">
+        <span class="flex min-w-0 items-center gap-2">
+          <MapPin size={15} class="shrink-0 text-muted-foreground" />
+          <span class="truncate">{filters.cities.join(', ') || i18n.t.allCities}</span>
+        </span>
+      </Select.Trigger>
+      <Select.Content>
+        {#each cities as city (city)}
+          <Select.Item value={city} label={city} />
+        {/each}
+      </Select.Content>
+    </Select.Root>
+  </div>
+
+  <div class="flex flex-col gap-2.5">
     <Label for="{idPrefix}-organizer">{i18n.t.organizers}</Label>
     <Select.Root
       type="single"
@@ -86,26 +98,22 @@
     </Select.Root>
   </div>
 
-  <div class="flex flex-col gap-3">
-    <div class="flex items-baseline justify-between">
-      <span id="{idPrefix}-price" class="text-sm font-medium">{i18n.t.price}</span>
-      <span class="text-xs text-muted-foreground">{priceLabel}</span>
+  <fieldset>
+    <legend class="mb-2.5 text-sm font-medium">{i18n.t.price}</legend>
+    <div class="flex flex-wrap gap-2">
+      {#each PRICE_LIMITS as limit (limit)}
+        {@const isSelected = filters.priceMax === limit}
+        <button
+          type="button"
+          class="chip"
+          aria-pressed={isSelected}
+          onclick={() => onChange({ ...filters, priceMax: isSelected ? null : limit })}
+        >
+          {i18n.t.priceUpTo(limit)}
+        </button>
+      {/each}
     </div>
-    <Slider
-      type="multiple"
-      bind:value={priceRange}
-      min={0}
-      max={PRICE_CEILING}
-      step={1}
-      aria-labelledby="{idPrefix}-price"
-      onValueCommit={([min, max]) => onChange({ ...filters, priceMin: min, priceMax: max })}
-      class="[&_[data-slot=slider-thumb]]:size-4"
-    />
-    <div class="flex justify-between text-xs text-muted-foreground">
-      <span>{i18n.t.free}</span>
-      <span>{formatEuro(PRICE_CEILING, i18n.locale)}+</span>
-    </div>
-  </div>
+  </fieldset>
 
   <div role="group" aria-labelledby="{idPrefix}-tags" class="flex flex-col gap-2.5 border-t pt-5">
     <span id="{idPrefix}-tags" class="mb-0.5 text-sm font-medium">{i18n.t.moreFilters}</span>
@@ -124,7 +132,7 @@
   {#if activeFilterCount(filters) > 0}
     <button
       type="button"
-      class="self-start text-sm font-medium text-primary hover:underline"
+      class="self-start text-sm font-medium text-primary hover:underline lg:hidden"
       onclick={() => onChange({ ...EMPTY_FILTERS, query: filters.query })}
     >
       {i18n.t.resetFilters}

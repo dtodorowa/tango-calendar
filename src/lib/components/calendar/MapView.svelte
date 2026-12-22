@@ -59,10 +59,9 @@
 </script>
 
 <div
-  class="grid h-[calc(100dvh-15.5rem)] min-h-[26rem] gap-3 lg:h-auto lg:min-h-[32rem] lg:flex-1 lg:grid-cols-[22rem_minmax(0,1fr)]"
+  class="grid h-[calc(100dvh-21rem)] min-h-[26rem] gap-3 lg:h-auto lg:min-h-[32rem] lg:flex-1 lg:grid-cols-[22rem_minmax(0,1fr)]"
 >
   <div class="hidden min-h-0 flex-col gap-2 lg:flex">
-    <p class="text-sm text-muted-foreground">{i18n.t.eventCount(occurrences.length)}</p>
     <ul class="-mr-2 flex min-h-0 flex-col gap-2 overflow-y-auto pr-2 pb-2">
       {#each occurrences as occurrence (occurrence.eventId + occurrence.start)}
         <li>

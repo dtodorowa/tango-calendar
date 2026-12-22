@@ -1,6 +1,7 @@
 // UI chrome copy, one entry per locale. Event content (titles, descriptions)
 // is data and lives with the events, not here. No em dashes in any string.
 
+import type { DateRange } from '$lib/date-range';
 import type { Category, Locale, Tag } from '$lib/types';
 
 export interface Messages {
@@ -12,20 +13,27 @@ export interface Messages {
   today: string;
   previousMonth: string;
   nextMonth: string;
+  chooseMonth: string;
+  previousYear: string;
+  nextYear: string;
   filters: string;
   whatToDo: string;
   categories: Record<Category, string>;
   categoryLegendOther: string;
   organizers: string;
   allOrganizers: string;
+  byOrganizer: (name: string) => string;
+  where: string;
+  allCities: string;
   price: string;
-  anyPrice: string;
   free: string;
   donation: string;
-  priceRange: (min: number, max: number | null) => string;
+  priceUpTo: (max: number) => string;
   moreFilters: string;
   tags: Record<Tag, string>;
   resetFilters: string;
+  removeFilter: (label: string) => string;
+  searchedUntil: (date: string) => string;
   showEvents: (count: number) => string;
   eventCount: (count: number) => string;
   noEvents: string;
@@ -54,6 +62,10 @@ export interface Messages {
   selectDay: (day: string) => string;
   eventsOnDay: (day: string) => string;
   allDays: string;
+  dayStripLabel: string;
+  dateRangeLabel: string;
+  dateRanges: Record<DateRange, string>;
+  seeMonth: (month: string) => string;
   moreEvents: (count: number) => string;
   footerNote: string;
   forOrganizers: string;
@@ -70,6 +82,9 @@ const de: Messages = {
   today: 'Heute',
   previousMonth: 'Vorheriger Monat',
   nextMonth: 'Nächster Monat',
+  chooseMonth: 'Monat wählen',
+  previousYear: 'Vorheriges Jahr',
+  nextYear: 'Nächstes Jahr',
   filters: 'Filter',
   whatToDo: 'Was möchtest du machen?',
   categories: {
@@ -85,11 +100,13 @@ const de: Messages = {
   categoryLegendOther: 'Sonstiges',
   organizers: 'Veranstalter',
   allOrganizers: 'Alle Veranstalter',
+  byOrganizer: (name) => `von ${name}`,
+  where: 'Wo?',
+  allCities: 'Alle Orte',
   price: 'Preis',
-  anyPrice: 'Jeder Preis',
   free: 'Frei',
   donation: 'Spende',
-  priceRange: (min, max) => (max === null ? `ab ${min} €` : `${min} bis ${max} €`),
+  priceUpTo: (max) => (max === 0 ? 'Frei / Spende' : `Bis ${max} €`),
   moreFilters: 'Weitere Filter',
   tags: {
     'open-air': 'Open Air',
@@ -98,6 +115,8 @@ const de: Messages = {
     'with-workshop': 'Mit Workshop'
   },
   resetFilters: 'Filter zurücksetzen',
+  removeFilter: (label) => `Filter „${label}“ entfernen`,
+  searchedUntil: (date) => `in der Suche bis ${date}`,
   showEvents: (count) => (count === 1 ? '1 Event anzeigen' : `${count} Events anzeigen`),
   eventCount: (count) => (count === 1 ? '1 Event' : `${count} Events`),
   noEvents: 'Keine Events gefunden',
@@ -126,6 +145,10 @@ const de: Messages = {
   selectDay: (day) => `${day} auswählen`,
   eventsOnDay: (day) => `Events am ${day}`,
   allDays: 'Alle Tage',
+  dayStripLabel: 'Tag wählen',
+  dateRangeLabel: 'Zeitraum',
+  dateRanges: { today: 'Heute', weekend: 'Dieses Wochenende', week: 'Nächste 7 Tage' },
+  seeMonth: (month) => `Weiter zu ${month}`,
   moreEvents: (count) => `+${count} weitere`,
   footerNote: 'Ein Community-Kalender für die Tangoszene in der Großregion.',
   forOrganizers: 'Für Veranstalter',
@@ -142,6 +165,9 @@ const en: Messages = {
   today: 'Today',
   previousMonth: 'Previous month',
   nextMonth: 'Next month',
+  chooseMonth: 'Choose month',
+  previousYear: 'Previous year',
+  nextYear: 'Next year',
   filters: 'Filters',
   whatToDo: 'What do you want to do?',
   categories: {
@@ -157,11 +183,13 @@ const en: Messages = {
   categoryLegendOther: 'Other',
   organizers: 'Organizers',
   allOrganizers: 'All organizers',
+  byOrganizer: (name) => `by ${name}`,
+  where: 'Where?',
+  allCities: 'All cities',
   price: 'Price',
-  anyPrice: 'Any price',
   free: 'Free',
   donation: 'Donation',
-  priceRange: (min, max) => (max === null ? `${min} € and up` : `${min} to ${max} €`),
+  priceUpTo: (max) => (max === 0 ? 'Free / donation' : `Up to €${max}`),
   moreFilters: 'More filters',
   tags: {
     'open-air': 'Open air',
@@ -170,6 +198,8 @@ const en: Messages = {
     'with-workshop': 'With workshop'
   },
   resetFilters: 'Reset filters',
+  removeFilter: (label) => `Remove filter: ${label}`,
+  searchedUntil: (date) => `found up to ${date}`,
   showEvents: (count) => (count === 1 ? 'Show 1 event' : `Show ${count} events`),
   eventCount: (count) => (count === 1 ? '1 event' : `${count} events`),
   noEvents: 'No events found',
@@ -198,6 +228,10 @@ const en: Messages = {
   selectDay: (day) => `Select ${day}`,
   eventsOnDay: (day) => `Events on ${day}`,
   allDays: 'All days',
+  dayStripLabel: 'Choose a day',
+  dateRangeLabel: 'Date range',
+  dateRanges: { today: 'Today', weekend: 'This weekend', week: 'Next 7 days' },
+  seeMonth: (month) => `See ${month}`,
   moreEvents: (count) => `+${count} more`,
   footerNote: 'A community calendar for the tango scene in the Greater Region.',
   forOrganizers: 'For organizers',
@@ -214,6 +248,9 @@ const fr: Messages = {
   today: 'Aujourd’hui',
   previousMonth: 'Mois précédent',
   nextMonth: 'Mois suivant',
+  chooseMonth: 'Choisir un mois',
+  previousYear: 'Année précédente',
+  nextYear: 'Année suivante',
   filters: 'Filtres',
   whatToDo: 'Qu’as-tu envie de faire ?',
   categories: {
@@ -229,11 +266,13 @@ const fr: Messages = {
   categoryLegendOther: 'Autre',
   organizers: 'Organisateurs',
   allOrganizers: 'Tous les organisateurs',
+  byOrganizer: (name) => `par ${name}`,
+  where: 'Où ?',
+  allCities: 'Toutes les villes',
   price: 'Prix',
-  anyPrice: 'Tous les prix',
   free: 'Gratuit',
   donation: 'Au chapeau',
-  priceRange: (min, max) => (max === null ? `à partir de ${min} €` : `de ${min} à ${max} €`),
+  priceUpTo: (max) => (max === 0 ? 'Gratuit / au chapeau' : `Jusqu’à ${max} €`),
   moreFilters: 'Plus de filtres',
   tags: {
     'open-air': 'En plein air',
@@ -242,6 +281,8 @@ const fr: Messages = {
     'with-workshop': 'Avec atelier'
   },
   resetFilters: 'Réinitialiser les filtres',
+  removeFilter: (label) => `Retirer le filtre : ${label}`,
+  searchedUntil: (date) => `trouvés jusqu’au ${date}`,
   showEvents: (count) => (count === 1 ? 'Afficher 1 événement' : `Afficher ${count} événements`),
   eventCount: (count) => (count === 1 ? '1 événement' : `${count} événements`),
   noEvents: 'Aucun événement trouvé',
@@ -270,6 +311,10 @@ const fr: Messages = {
   selectDay: (day) => `Choisir le ${day}`,
   eventsOnDay: (day) => `Événements du ${day}`,
   allDays: 'Tous les jours',
+  dayStripLabel: 'Choisir un jour',
+  dateRangeLabel: 'Période',
+  dateRanges: { today: 'Aujourd’hui', weekend: 'Ce week-end', week: '7 prochains jours' },
+  seeMonth: (month) => `Voir ${month}`,
   moreEvents: (count) => `+${count} autres`,
   footerNote: 'Un calendrier communautaire pour la scène tango de la Grande Région.',
   forOrganizers: 'Organisateurs',

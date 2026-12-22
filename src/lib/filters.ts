@@ -2,18 +2,26 @@
 // view is shareable and server-renders correctly; this module parses them from
 // URLSearchParams, writes them back, and applies them to occurrences.
 
+import { messages } from './i18n/messages';
 import { isOrganizerSlug } from './slug';
 import { CATEGORIES, TAGS, type Category, type Locale, type Occurrence, type Tag } from './types';
 
-/** Slider ceiling. A max at the ceiling means "no upper limit" (shown as "20 €+"). */
-export const PRICE_CEILING = 20;
+/** Price limits offered as filters. 0 means free or donation. */
+export const PRICE_LIMITS = [0, 10, 15] as const;
+
+/** Links shared from the old price slider used this value for "no upper limit". */
+const UNLIMITED_PRICE = 20;
+
+const MAX_QUERY_LENGTH = 100;
+const MAX_CITIES = 20;
 
 export interface Filters {
   query: string;
   categories: Category[];
   organizer: string | null;
-  priceMin: number;
-  priceMax: number;
+  cities: string[];
+  /** Highest price in euros, or null for any price. */
+  priceMax: number | null;
   tags: Tag[];
 }
 
@@ -21,12 +29,12 @@ export const EMPTY_FILTERS: Filters = {
   query: '',
   categories: [],
   organizer: null,
-  priceMin: 0,
-  priceMax: PRICE_CEILING,
+  cities: [],
+  priceMax: null,
   tags: []
 };
 
-const FILTER_KEYS = ['q', 'cat', 'org', 'price', 'tags'] as const;
+const FILTER_KEYS = ['q', 'cat', 'org', 'city', 'price', 'tags'] as const;
 
 function parseList<T extends string>(raw: string | null, allowed: readonly T[]): T[] {
   if (!raw) return [];
@@ -34,21 +42,25 @@ function parseList<T extends string>(raw: string | null, allowed: readonly T[]):
   return [...new Set(values)];
 }
 
-function parsePrice(raw: string | null): { priceMin: number; priceMax: number } {
-  const match = raw ? /^(\d{1,3})-(\d{1,3})$/.exec(raw) : null;
-  if (!match) return { priceMin: 0, priceMax: PRICE_CEILING };
-  const low = Math.min(Number(match[1]), PRICE_CEILING);
-  const high = Math.min(Number(match[2]), PRICE_CEILING);
-  return { priceMin: Math.min(low, high), priceMax: Math.max(low, high) };
+function parsePriceMax(raw: string | null): number | null {
+  const match = raw ? /^\d{1,3}-(\d{1,3})$/.exec(raw) : null;
+  if (!match) return null;
+  const max = Number(match[1]);
+  return max < UNLIMITED_PRICE ? max : null;
+}
+
+export function parseQuery(params: URLSearchParams): string {
+  return (params.get('q') ?? '').slice(0, MAX_QUERY_LENGTH);
 }
 
 export function parseFilters(params: URLSearchParams): Filters {
   const organizer = params.get('org');
   return {
-    query: (params.get('q') ?? '').slice(0, 100),
+    query: parseQuery(params),
     categories: parseList(params.get('cat'), CATEGORIES),
     organizer: organizer && isOrganizerSlug(organizer) ? organizer : null,
-    ...parsePrice(params.get('price')),
+    cities: [...new Set(params.getAll('city'))].filter(Boolean).slice(0, MAX_CITIES),
+    priceMax: parsePriceMax(params.get('price')),
     tags: parseList(params.get('tags'), TAGS)
   };
 }
@@ -62,17 +74,16 @@ export function writeFilters(base: URLSearchParams, filters: Filters): URLSearch
   if (query) params.set('q', query);
   if (filters.categories.length) params.set('cat', filters.categories.join(','));
   if (filters.organizer) params.set('org', filters.organizer);
-  if (filters.priceMin > 0 || filters.priceMax < PRICE_CEILING) {
-    params.set('price', `${filters.priceMin}-${filters.priceMax}`);
-  }
+  for (const city of filters.cities) params.append('city', city);
+  if (filters.priceMax !== null) params.set('price', `0-${filters.priceMax}`);
   if (filters.tags.length) params.set('tags', filters.tags.join(','));
   return params;
 }
 
 export function activeFilterCount(filters: Filters): number {
-  let count = filters.categories.length + filters.tags.length;
+  let count = filters.categories.length + filters.cities.length + filters.tags.length;
   if (filters.organizer) count += 1;
-  if (filters.priceMin > 0 || filters.priceMax < PRICE_CEILING) count += 1;
+  if (filters.priceMax !== null) count += 1;
   return count;
 }
 
@@ -100,19 +111,21 @@ export function matchesFilters(occurrence: Occurrence, filters: Filters, locale:
   }
   if (filters.organizer && occurrence.org.slug !== filters.organizer) return false;
 
-  const price = effectivePrice(occurrence);
-  if (price < filters.priceMin) return false;
-  if (filters.priceMax < PRICE_CEILING && price > filters.priceMax) return false;
+  if (filters.cities.length && !filters.cities.includes(occurrence.venue.city)) return false;
+  if (filters.priceMax !== null && effectivePrice(occurrence) > filters.priceMax) return false;
 
   const query = normalizeForSearch(filters.query.trim());
   if (!query) return true;
+  const labels = messages[locale];
   const haystack = normalizeForSearch(
     [
       occurrence.title[locale],
       occurrence.venue.name,
       occurrence.venue.city,
       occurrence.venue.address,
-      occurrence.org.name
+      occurrence.org.name,
+      ...occurrence.categories.map((category) => labels.categories[category]),
+      ...occurrence.tags.map((tag) => labels.tags[tag])
     ].join(' ')
   );
   return query.split(/\s+/).every((word) => haystack.includes(word));
@@ -124,4 +137,10 @@ export function applyFilters(
   locale: Locale
 ): Occurrence[] {
   return occurrences.filter((occurrence) => matchesFilters(occurrence, filters, locale));
+}
+
+/** Distinct venue cities, alphabetical. */
+export function citiesOf(occurrences: Occurrence[]): string[] {
+  const cities = new Set(occurrences.map((occurrence) => occurrence.venue.city).filter(Boolean));
+  return [...cities].sort((a, b) => a.localeCompare(b));
 }
