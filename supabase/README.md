@@ -80,3 +80,11 @@ is not used anywhere in `src/`.
    the email comes in the language the person last used the site in. Accounts
    with no stored locale get all three. Re-paste it whenever the file changes.
 6. Set `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_ANON_KEY` in Vercel.
+7. Google sign-in, optional (ADR-0008):
+   - In a Google Cloud project, create a web OAuth client with the redirect URI
+     `https://<ref>.supabase.co/auth/v1/callback`.
+   - In Supabase, enable **Authentication → Providers → Google** with that client's
+     ID and secret, and add `https://<production domain>/auth/callback` to the
+     redirect URLs.
+   - Set `PUBLIC_GOOGLE_LOGIN=true` in Vercel and redeploy. The button stays hidden
+     until then.

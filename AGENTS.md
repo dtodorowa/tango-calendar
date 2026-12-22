@@ -152,7 +152,10 @@ State is `$state` / `$derived` / `$props` — never Svelte 4 style. If you see
 ## Privacy & GDPR
 
 - **EU-only data path.** Supabase EU, EU/OSM map tiles + geocoder (not Google Maps),
-  DeepL (EU). Don't introduce a US-based data processor without an ADR.
+  DeepL (EU). Don't introduce a US-based data processor without an ADR. Accepted so
+  far: Vercel (ADR-0007) and optional Google sign-in (ADR-0008).
+- **Keep the privacy page true.** A new cookie, third-party request or processor
+  updates `src/lib/i18n/privacy.ts` in the same change.
 - **Strip EXIF on photo upload; never overwrite the original** with a derivative.
 - Design so a User / Org can be erased. Keep anything erasable cleanly separable.
 

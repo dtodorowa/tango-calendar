@@ -56,6 +56,7 @@ export interface Messages {
   moreEvents: (count: number) => string;
   footerNote: string;
   forOrganizers: string;
+  privacy: string;
 }
 
 const de: Messages = {
@@ -125,7 +126,8 @@ const de: Messages = {
   allDays: 'Alle Tage',
   moreEvents: (count) => `+${count} weitere`,
   footerNote: 'Ein Community-Kalender für die Tangoszene in der Großregion.',
-  forOrganizers: 'Für Veranstalter'
+  forOrganizers: 'Für Veranstalter',
+  privacy: 'Datenschutz'
 };
 
 const en: Messages = {
@@ -195,7 +197,8 @@ const en: Messages = {
   allDays: 'All days',
   moreEvents: (count) => `+${count} more`,
   footerNote: 'A community calendar for the tango scene in the Greater Region.',
-  forOrganizers: 'For organizers'
+  forOrganizers: 'For organizers',
+  privacy: 'Privacy'
 };
 
 const fr: Messages = {
@@ -265,7 +268,8 @@ const fr: Messages = {
   allDays: 'Tous les jours',
   moreEvents: (count) => `+${count} autres`,
   footerNote: 'Un calendrier communautaire pour la scène tango de la Grande Région.',
-  forOrganizers: 'Organisateurs'
+  forOrganizers: 'Organisateurs',
+  privacy: 'Confidentialité'
 };
 
 export const messages: Record<Locale, Messages> = { de, en, fr };

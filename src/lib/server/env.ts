@@ -6,6 +6,11 @@ export const supabaseUrl = publicEnv.PUBLIC_SUPABASE_URL ?? '';
 export const supabaseAnonKey = publicEnv.PUBLIC_SUPABASE_ANON_KEY ?? '';
 export const supabaseServiceKey = privateEnv.SUPABASE_SERVICE_ROLE_KEY ?? '';
 
+/** Off until the Google client and the Supabase provider exist (ADR-0008). */
+export function isGoogleLoginEnabled(): boolean {
+  return isSupabaseConfigured() && publicEnv.PUBLIC_GOOGLE_LOGIN === 'true';
+}
+
 /** True once a real Supabase project is wired up; until then the spike uses fixtures. */
 export function isSupabaseConfigured(): boolean {
   return Boolean(supabaseUrl && supabaseAnonKey);

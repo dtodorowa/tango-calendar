@@ -14,7 +14,7 @@ metadata:
 
 ## User
 
-A person with a login (passwordless: email magic-link or OTP via Supabase Auth).
+A person with a login (passwordless: email link or optional Google sign-in via Supabase Auth).
 A User belongs to one or more Organizations, each with a role. A User owns no
 events directly; events belong to Organizations.
 

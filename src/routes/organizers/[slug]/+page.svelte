@@ -4,6 +4,7 @@
   import EventRow from '$lib/components/calendar/EventRow.svelte';
   import { groupByDay } from '$lib/components/calendar/group';
   import AppHeader from '$lib/components/layout/AppHeader.svelte';
+  import SiteFooter from '$lib/components/layout/SiteFooter.svelte';
   import OrganizerContact from '$lib/components/organizer/OrganizerContact.svelte';
   import { formatLongDate } from '$lib/format';
   import { getI18n } from '$lib/i18n/context';
@@ -115,3 +116,5 @@
     </section>
   </div>
 </main>
+
+<SiteFooter />

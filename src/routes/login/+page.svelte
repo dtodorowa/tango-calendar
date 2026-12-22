@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { siGoogle } from 'simple-icons';
   import { enhance } from '$app/forms';
   import AppHeader from '$lib/components/layout/AppHeader.svelte';
+  import SiteFooter from '$lib/components/layout/SiteFooter.svelte';
   import { Button } from '$lib/components/ui/button';
   import { Input } from '$lib/components/ui/input';
   import { Label } from '$lib/components/ui/label';
@@ -47,6 +49,18 @@
   {#if !data.configured}
     <p class="surface p-4 text-sm">{d.notConfiguredIntro}</p>
   {:else if step === 'email'}
+    {#if data.googleEnabled}
+      <!-- No use:enhance: the action redirects to Google, which needs a full page load. -->
+      <form method="POST" action="?/google&{nextParam}">
+        <Button type="submit" variant="outline" class="h-11 w-full gap-2 bg-card">
+          <svg viewBox="0 0 24 24" class="size-4" fill="currentColor" aria-hidden="true">
+            <path d={siGoogle.path} />
+          </svg>
+          {d.login.withGoogle}
+        </Button>
+      </form>
+      <p class="text-center text-sm text-muted-foreground">{d.login.or}</p>
+    {/if}
     <form
       method="POST"
       action="?/send&{nextParam}"
@@ -85,3 +99,5 @@
     </div>
   {/if}
 </main>
+
+<SiteFooter />

@@ -1,6 +1,7 @@
 <script lang="ts">
   import LogOut from '@lucide/svelte/icons/log-out';
   import AppHeader from '$lib/components/layout/AppHeader.svelte';
+  import SiteFooter from '$lib/components/layout/SiteFooter.svelte';
   import { getI18n } from '$lib/i18n/context';
   import type { LayoutProps } from './$types';
 
@@ -38,3 +39,5 @@
     {@render children()}
   {/if}
 </main>
+
+<SiteFooter />

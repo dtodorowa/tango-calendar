@@ -11,6 +11,7 @@
   import { primaryStyle } from '$lib/components/calendar/category-style';
   import { eventHref, googleMapsHref, organizerHref } from '$lib/components/calendar/links';
   import AppHeader from '$lib/components/layout/AppHeader.svelte';
+  import SiteFooter from '$lib/components/layout/SiteFooter.svelte';
   import OrganizerContact from '$lib/components/organizer/OrganizerContact.svelte';
   import { Button } from '$lib/components/ui/button';
   import { formatLongDate, formatShortDate, formatTimeRange } from '$lib/format';
@@ -227,3 +228,5 @@
     </aside>
   </div>
 </main>
+
+<SiteFooter />

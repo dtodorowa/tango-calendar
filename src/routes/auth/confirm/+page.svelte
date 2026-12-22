@@ -1,6 +1,7 @@
 <script lang="ts">
   import { enhance } from '$app/forms';
   import AppHeader from '$lib/components/layout/AppHeader.svelte';
+  import SiteFooter from '$lib/components/layout/SiteFooter.svelte';
   import { Button } from '$lib/components/ui/button';
   import { getI18n } from '$lib/i18n/context';
   import { SITE } from '$lib/site';
@@ -38,3 +39,5 @@
     <Button type="submit" class="h-11" disabled={pending}>{d.confirm.button}</Button>
   </form>
 </main>
+
+<SiteFooter />

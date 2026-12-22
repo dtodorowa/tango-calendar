@@ -1,16 +1,27 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import type { ErrorCode } from '$lib/i18n/dashboard';
-import { NEXT_COOKIE } from '$lib/server/login';
+import { isGoogleLoginEnabled } from '$lib/server/env';
+import { rememberNext } from '$lib/server/login';
 import { emailSchema, safeNext } from '$lib/validation';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
   const next = safeNext(url.searchParams.get('next'));
   if (await locals.getUser()) redirect(303, next);
-  // /auth/confirm sends people back here when their link no longer works.
-  const linkError: ErrorCode | null = url.searchParams.has('expired') ? 'invalidLink' : null;
-  return { configured: Boolean(locals.supabase), next, linkError };
+  return {
+    configured: Boolean(locals.supabase),
+    googleEnabled: isGoogleLoginEnabled(),
+    next,
+    linkError: returnedError(url)
+  };
 };
+
+// /auth/confirm and /auth/callback send people back here when sign-in didn't finish.
+function returnedError(url: URL): ErrorCode | null {
+  if (url.searchParams.has('expired')) return 'invalidLink';
+  if (url.searchParams.has('failed')) return 'generic';
+  return null;
+}
 
 function authErrorCode(status: number | undefined): ErrorCode {
   return status === 429 ? 'rateLimited' : 'generic';
@@ -44,14 +55,20 @@ export const actions: Actions = {
         error: authErrorCode(error.status)
       });
     }
-    // The link in the email can't carry `next`, so park it here for /auth/confirm.
-    // Opened on another device, the link just lands on the default page.
-    cookies.set(NEXT_COOKIE, safeNext(url.searchParams.get('next')), {
-      path: '/',
-      maxAge: 60 * 60,
-      httpOnly: true,
-      sameSite: 'lax'
-    });
+    rememberNext(cookies, url.searchParams.get('next'));
     return { step: 'sent', email: parsed.data };
+  },
+
+  google: async ({ locals, url, cookies }) => {
+    if (!locals.supabase || !isGoogleLoginEnabled()) {
+      return fail(503, { step: 'email', error: 'notConfigured' as ErrorCode });
+    }
+    const { data, error } = await locals.supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${url.origin}/auth/callback` }
+    });
+    if (error) return fail(500, { step: 'email', error: 'generic' as ErrorCode });
+    rememberNext(cookies, url.searchParams.get('next'));
+    redirect(303, data.url);
   }
 };

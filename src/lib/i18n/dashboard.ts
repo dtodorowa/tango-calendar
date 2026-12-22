@@ -43,6 +43,8 @@ export interface DashboardMessages {
     sendLink: string;
     linkSent: (email: string) => string;
     otherEmail: string;
+    withGoogle: string;
+    or: string;
   };
   confirm: {
     title: string;
@@ -165,7 +167,9 @@ const de: DashboardMessages = {
     sendLink: 'Link senden',
     linkSent: (email) =>
       `Wir haben einen Anmeldelink an ${email} geschickt. Öffne ihn auf einem beliebigen Gerät. Nichts angekommen? Schau im Spam-Ordner nach.`,
-    otherEmail: 'Andere E-Mail verwenden'
+    otherEmail: 'Andere E-Mail verwenden',
+    withGoogle: 'Weiter mit Google',
+    or: 'oder'
   },
   confirm: {
     title: 'Anmeldung abschließen',
@@ -315,7 +319,9 @@ const en: DashboardMessages = {
     sendLink: 'Send link',
     linkSent: (email) =>
       `We sent a sign-in link to ${email}. Open it on any device. Nothing there? Check your spam folder.`,
-    otherEmail: 'Use a different email'
+    otherEmail: 'Use a different email',
+    withGoogle: 'Continue with Google',
+    or: 'or'
   },
   confirm: {
     title: 'Finish signing in',
@@ -463,7 +469,9 @@ const fr: DashboardMessages = {
     sendLink: 'Envoyer le lien',
     linkSent: (email) =>
       `Nous avons envoyé un lien de connexion à ${email}. Ouvre-le sur n’importe quel appareil. Rien reçu ? Regarde dans les spams.`,
-    otherEmail: 'Utiliser une autre adresse'
+    otherEmail: 'Utiliser une autre adresse',
+    withGoogle: 'Continuer avec Google',
+    or: 'ou'
   },
   confirm: {
     title: 'Terminer la connexion',

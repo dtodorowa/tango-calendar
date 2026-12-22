@@ -13,6 +13,7 @@
   import MonthView from '$lib/components/calendar/MonthView.svelte';
   import SearchField from '$lib/components/calendar/SearchField.svelte';
   import AppHeader from '$lib/components/layout/AppHeader.svelte';
+  import SiteFooter from '$lib/components/layout/SiteFooter.svelte';
   import { Button } from '$lib/components/ui/button';
   import * as Drawer from '$lib/components/ui/drawer';
   import { activeFilterCount, applyFilters, parseFilters, writeFilters } from '$lib/filters';
@@ -208,6 +209,8 @@
           onSelectDay={selectDay}
         />
       {/if}
+
+      <SiteFooter />
     </main>
   </div>
 </div>
